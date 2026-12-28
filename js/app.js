@@ -1,10 +1,10 @@
 // Экран калькулятора: поля, режимы, кнопки. Расчёт в calc.js, график в chart.js.
-import { CONFIG } from './config.js?v=03f96f60';
-import { standard, individual } from './calc.js?v=03f96f60';
-import { num, rub, term, monthsWord, parse, reason, clientText } from './text.js?v=03f96f60';
-import { drawChart, chartEvents } from './chart.js?v=03f96f60';
-import { cardEvents } from './card.js?v=03f96f60';
-import { load, save } from './store.js?v=03f96f60';
+import { CONFIG } from './config.js?v=02723c1c';
+import { standard, individual } from './calc.js?v=02723c1c';
+import { num, rub, term, monthsWord, parse, reason, clientText } from './text.js?v=02723c1c';
+import { drawChart, chartEvents } from './chart.js?v=02723c1c';
+import { cardEvents } from './card.js?v=02723c1c';
+import { load, save } from './store.js?v=02723c1c';
 
 const $ = (s) => document.querySelector(s);
 const START = { mode: 'standard', price: '50000', down: '', months: '', own: false, theme: '' };

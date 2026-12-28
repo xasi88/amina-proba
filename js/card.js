@@ -1,6 +1,6 @@
 // Картинка с расчётом для покупателя: 1080 на 1350, всегда светлая. Цвета из css/tokens.css.
-import { schedule } from './calc.js?v=03f96f60';
-import { rub, num, term, paysWord } from './text.js?v=03f96f60';
+import { schedule } from './calc.js?v=02723c1c';
+import { rub, num, term, paysWord } from './text.js?v=02723c1c';
 
 const W = 1080, H = 1350, X = 72, R = W - X;
 const TEXT = 'Golos, system-ui, sans-serif', NUM = 'Oswald, "Arial Narrow", sans-serif';
@@ -40,19 +40,19 @@ export async function drawCard(r, day = new Date()) {
   text(term(r.months), tx, y + 298, 44, { w: 600, f: NUM, ...on });
   text('Всего ' + rub(r.total), tr, y + 298, 44, { w: 600, f: NUM, al: 'right', max: 480, ...on });
 
-  // Из чего складывается цена
-  const top = 512, row = 76;
-  box('panel', 0, top, W, row * 5 + 32);
-  [['Стоимость товара', r.price], ['Первоначальный взнос', r.down, 'down'], ['Остаток стоимости', r.rest, 'pay'], ['Общая наценка', r.markup, 'mark'], ['Итого в рассрочку', r.total]].forEach(([name, sum, dot], i) => {
-    const by = top + 16 + row * i, all = i === 4;
+  // Условия. Наценки здесь нет: картинку видит покупатель (автор, 2026-12-28)
+  const top = 512, row = 95;
+  box('panel', 0, top, W, row * 4 + 32);
+  [['Стоимость товара', r.price], ['Первоначальный взнос', r.down, 'down'], ['Остаток стоимости', r.rest, 'pay'], ['Итого в рассрочку', r.total]].forEach(([name, sum, dot], i) => {
+    const by = top + 16 + row * i, all = i === 3;
     if (i) box('line', X, by, R - X, 2);
-    if (dot) box(dot, X, by + 27, 24, 24);
-    text(name, X + (dot ? 40 : 0), by + 51, 34, { w: all ? 600 : 400, col: all ? 'text' : 'text-2' });
-    text(rub(sum), R, by + 54, all ? 52 : 42, { w: all ? 700 : 600, f: NUM, al: 'right' });
+    if (dot) box(dot, X, by + 36, 24, 24);
+    text(name, X + (dot ? 40 : 0), by + 60, 34, { w: all ? 600 : 400, col: all ? 'text' : 'text-2' });
+    text(rub(sum), R, by + 63, all ? 52 : 42, { w: all ? 700 : 600, f: NUM, al: 'right' });
   });
 
   // Лестница платежей
-  const gy = top + row * 5 + 32;
+  const gy = top + row * 4 + 32;
   box('deep', 0, gy, W, H - gy);
   text(`${num(r.months)} ${paysWord(r.months)}${r.months > 1 ? " по" : ":"} ${rub(r.payment)}`, X, gy + 66, 40, { w: 600, f: NUM, col: 'on-deep' });
   const cols = schedule(r).filter((x) => x.n || x.sum), gap = 8, bw = (R - X - gap * (cols.length - 1)) / cols.length;
