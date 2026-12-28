@@ -1,6 +1,6 @@
 // Лестница платежей: столбик месяца показывает, сколько внесено всего. Палец ведёт по столбикам.
-import { schedule } from './calc.js?v=02723c1c';
-import { rub } from './text.js?v=02723c1c';
+import { schedule } from './calc.js?v=ac501c87';
+import { rub } from './text.js?v=ac501c87';
 
 const $ = (s) => document.querySelector(s);
 let rows = [], cur = 1, shape = '';

@@ -39,7 +39,8 @@ main { display: flex; flex-direction: column; max-width: 640px; margin: 0 auto; 
 .slide { display: grid; grid-template-columns: 48px 1fr 48px; gap: 12px; align-items: center; margin-top: 12px; }
 .step { height: 48px; border: 0; border-radius: var(--r); background: var(--soft); font: 500 26px/1 var(--text-font); cursor: pointer; }
 .step:active, .icon:active, .quiet:active { opacity: .6; }
-input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 48px; margin: 0; background: none; cursor: pointer; touch-action: pan-y; --t: linear-gradient(90deg, var(--tag) var(--p, 0%), var(--line) var(--p, 0%)); }
+.track { touch-action: pan-y; cursor: pointer; -webkit-user-select: none; user-select: none; }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 48px; margin: 0; background: none; pointer-events: none; display: block; --t: linear-gradient(90deg, var(--tag) var(--p, 0%), var(--line) var(--p, 0%)); }
 input[type=range]::-webkit-slider-runnable-track { height: 8px; background: var(--t); }
 input[type=range]::-moz-range-track { height: 8px; background: var(--t); }
 /* Бегунок повторяет форму ценника: срезанный верх */

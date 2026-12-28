@@ -1,10 +1,11 @@
 // Экран калькулятора: поля, режимы, кнопки. Расчёт в calc.js, график в chart.js.
-import { CONFIG } from './config.js?v=02723c1c';
-import { standard, individual } from './calc.js?v=02723c1c';
-import { num, rub, term, monthsWord, parse, reason, clientText } from './text.js?v=02723c1c';
-import { drawChart, chartEvents } from './chart.js?v=02723c1c';
-import { cardEvents } from './card.js?v=02723c1c';
-import { load, save } from './store.js?v=02723c1c';
+import { CONFIG } from './config.js?v=ac501c87';
+import { standard, individual } from './calc.js?v=ac501c87';
+import { num, rub, term, monthsWord, parse, reason, clientText } from './text.js?v=ac501c87';
+import { drawChart, chartEvents } from './chart.js?v=ac501c87';
+import { cardEvents } from './card.js?v=ac501c87';
+import { drags } from './drag.js?v=ac501c87';
+import { load, save } from './store.js?v=ac501c87';
 
 const $ = (s) => document.querySelector(s);
 const START = { mode: 'standard', price: '50000', down: '', months: '', own: false, theme: '' };
@@ -28,14 +29,16 @@ const SLIDE = {
 };
 const FIELDS = Object.keys(SLIDE);
 let last = '';
+let held = ''; // ползунок под пальцем: его бегунок ведёт drag.js
 
 for (const f of FIELDS) {
   const o = SLIDE[f];
   $(`[data-field=${f}]`).insertAdjacentHTML('beforeend', `<div class="slide"><button class="step" type="button" data-step="${f}" data-dir="-1" aria-label="${o.less}">&minus;</button>
-    <input type="range" id="r-${f}" min="${o.min}" max="${o.max}" step="${o.step}" aria-label="${$(`label[for=${f}]`).textContent}">
+    <div class="track"><input type="range" id="r-${f}" data-range="${f}" min="${o.min}" max="${o.max}" step="${o.step}" aria-label="${$(`label[for=${f}]`).textContent}"></div>
     <button class="step" type="button" data-step="${f}" data-dir="1" aria-label="${o.more}">+</button></div><p class="why" role="alert" hidden></p>`);
 }
 
+const slideStep = (f) => (f === 'down' ? stepOf(f) : SLIDE[f].step);
 const val = (f) => parse(s[f]);
 const compute = () => (s.mode === 'standard' ? standard(val('price')) : individual(val('price'), val('down'), val('months')));
 const pretty = (raw) => { const v = parse(raw); return v === null || Number.isNaN(v) ? raw : num(v); };
@@ -98,10 +101,12 @@ function drawFields(r, why) {
     input.setAttribute('aria-invalid', bad);
     p.hidden = !bad;
     if (p.textContent !== (bad ? why.text : '')) p.textContent = bad ? why.text : '';
-    if (f === 'down') { range.max = val('price') > 0 ? val('price') : SLIDE.down.max; range.step = stepOf(f); }
+    if (f === 'down') range.max = val('price') > 0 ? val('price') : SLIDE.down.max;
     const v = parse(shown[f]) || 0;
-    range.value = f === 'price' ? posOf(v) : v;
     range.setAttribute('aria-valuetext', f === 'months' ? term(v) : rub(v));
+    if (f === held) continue;
+    range.step = slideStep(f);
+    range.value = f === 'price' ? posOf(v) : v;
     range.style.setProperty('--p', ((range.value - range.min) / (range.max - range.min || 1)) * 100 + '%');
   }
   $('[data-field=months] .box i').textContent = parse(shown.months) > 0 ? monthsWord(parse(shown.months)) : 'мес';
@@ -144,6 +149,8 @@ for (const f of FIELDS) {
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') input.blur(); });
   $('#r-' + f).addEventListener('input', (e) => { document.activeElement === input && input.blur(); set(f, f === 'price' ? priceAt(Number(e.target.value)) : e.target.value); });
 }
+
+drags(document, (f, v, on) => { held = on ? f : ''; set(f, f === 'price' ? priceAt(v) : v); }, () => { held = ''; draw(); });
 
 function mode(m) { if (m === s.mode) return; s.mode = m; if (m === 'individual') seed(); draw(); }
 
