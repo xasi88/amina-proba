@@ -27,6 +27,6 @@ export const CONFIG = {
     { below: 67500, months: 9 },
     { below: 88500, months: 10 },
     { below: 97500, months: 11 },
-    { upto: 112500, months: 12 },
+    { upto: Infinity, months: 12 },                   // в Excel до 112 500, дальше подсказки нет. Продолжена по решению автора 2026-12-28
   ],
 };

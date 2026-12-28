@@ -1,7 +1,7 @@
 // Калькулятор рассрочки: работа без сети.
 // Сначала сеть (человек видит новую версию), нет сети: сохранённая копия.
 // Хранилище копий общее у всех приложений адреса xasi88.github.io: трогаем только своё, имя с «amina-kalk-».
-const IMYA = 'amina-kalk-2';
+const IMYA = 'amina-kalk-3';
 const KOREN = new URL(self.registration.scope).pathname;
 const svoy = (u) => u.origin === location.origin && u.pathname.startsWith(KOREN);
 
