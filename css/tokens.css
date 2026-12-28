@@ -3,9 +3,10 @@
 @font-face { font-family: Golos; src: url(../fonts/golos-lat.woff2); font-weight: 400 900; font-display: swap; unicode-range: U+0000-03FF, U+2000-20CF; }
 @font-face { font-family: Oswald; src: url(../fonts/oswald-cyr.woff2); font-weight: 400 700; font-display: swap; unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
 @font-face { font-family: Oswald; src: url(../fonts/oswald-lat.woff2); font-weight: 400 700; font-display: swap; unicode-range: U+0000-00FF, U+2000-206F, U+20BD; }
-:root {
+/* .light: светлые цвета для картинки, даже когда тема тёмная */
+:root, .light {
   color-scheme: light;
-  --page: #dfeceb; --panel: #ffffff; --text: #0b2627; --text-2: #48615f; --line: #cfdfdd; --edge: #6d8886; --soft: #e9f2f1;
+  --page: #dfeceb; --panel: #ffffff; --text: #0b2627; --text-2: #48615f; --line: #cfdfdd; --edge: #6d8886; --soft: #e9f2f1; --veil: rgb(7 26 27 / .7);
   --tag: #ff6f31; --on-tag: #1f0d04;
   --act: #0b4a4b; --on-act: #ffffff;
   --deep: #0b4a4b; --on-deep: #ffffff; --on-deep-2: #b5d5d2; --deep-col: #1a6061;

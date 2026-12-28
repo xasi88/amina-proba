@@ -49,3 +49,14 @@
 }
 @media (max-width: 359px) { .read { gap: 0 12px; } .read b { font-size: 18px; } }
 @media (prefers-reduced-motion: reduce) { .hang.swing { animation: none; } .col i { transition: none; } }
+
+/* Окно с картинкой */
+#card { width: min(440px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0 16px 16px; border: 0; border-radius: var(--r); background: var(--panel); color: var(--text); }
+#card::backdrop { background: var(--veil); }
+.card-top { display: flex; align-items: center; justify-content: space-between; margin-right: -12px; }
+#card img { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(100dvh - 164px); margin: 0 auto; }
+.card-acts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-top: 12px; }
+.card-acts .btn { padding: 4px 0; }
+.card-top h2 { outline: 0; }
+.card-top .icon { outline-offset: -4px; }
+@media (max-width: 359px) { #card { padding: 0 8px 8px; } .card-top { margin: 0 -4px 0 4px; } .card-acts .btn { font-size: 13px; } }

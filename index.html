@@ -10,11 +10,11 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="stylesheet" href="css/tokens.css?v=3fe47b63">
-<link rel="stylesheet" href="css/main.css?v=3fe47b63">
-<link rel="stylesheet" href="css/parts.css?v=3fe47b63">
+<link rel="stylesheet" href="css/tokens.css?v=03f96f60">
+<link rel="stylesheet" href="css/main.css?v=03f96f60">
+<link rel="stylesheet" href="css/parts.css?v=03f96f60">
 <script>try{var t=JSON.parse(localStorage.getItem('amina-kalk-1')||'{}').theme;if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-<script type="module" src="js/app.js?v=3fe47b63"></script>
+<script type="module" src="js/app.js?v=03f96f60"></script>
 </head>
 <body>
 <header class="top">
@@ -45,7 +45,8 @@
       <section class="tag" id="tag" aria-live="polite"></section>
     </div>
     <div class="acts">
-      <button class="btn" id="copy" type="button">Скопировать расчёт</button>
+      <button class="btn" id="shot" type="button">Сделать картинку</button>
+      <button class="btn" id="copy" type="button">Копировать текст</button>
       <a class="btn main" id="wa" target="_blank" rel="noopener">Отправить в WhatsApp</a>
     </div>
     <section class="chart" aria-label="График ежемесячных платежей">
@@ -57,5 +58,11 @@
     </section>
   </div>
 </main>
+<dialog id="card" aria-label="Картинка с расчётом">
+  <div class="card-top"><h2 tabindex="-1" autofocus>Картинка с расчётом</h2><button class="icon" id="card-close" type="button" aria-label="Закрыть"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
+  <img alt="" width="1080" height="1350">
+  <div class="card-acts"><button class="btn" id="card-copy" type="button">Копировать</button><a class="btn" id="card-save">Сохранить</a><button class="btn main" id="card-send" type="button">Отправить</button></div>
+</dialog>
+<i class="light" hidden></i>
 </body>
 </html>

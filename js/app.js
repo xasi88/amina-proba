@@ -1,18 +1,30 @@
 // Экран калькулятора: поля, режимы, кнопки. Расчёт в calc.js, график в chart.js.
-import { CONFIG } from './config.js?v=3fe47b63';
-import { standard, individual, standardDown } from './calc.js?v=3fe47b63';
-import { num, rub, term, monthsWord, parse, reason, clientText } from './text.js?v=3fe47b63';
-import { drawChart, chartEvents } from './chart.js?v=3fe47b63';
-import { load, save } from './store.js?v=3fe47b63';
+import { CONFIG } from './config.js?v=03f96f60';
+import { standard, individual } from './calc.js?v=03f96f60';
+import { num, rub, term, monthsWord, parse, reason, clientText } from './text.js?v=03f96f60';
+import { drawChart, chartEvents } from './chart.js?v=03f96f60';
+import { cardEvents } from './card.js?v=03f96f60';
+import { load, save } from './store.js?v=03f96f60';
 
 const $ = (s) => document.querySelector(s);
 const START = { mode: 'standard', price: '50000', down: '', months: '', own: false, theme: '' };
 const s = { ...START, ...load() };
+if (parse(s.months) > CONFIG.months.max) s.months = String(CONFIG.months.max); // старый расчёт на длинный срок
 // Ползунок: удобные границы для пальца. Точную цифру, и больше границы тоже, пишут в поле.
+// У цены три равных участка: до 100 тысяч шаг 1 000, до миллиона 10 000, дальше 100 000. Так палец попадает в любую цену.
+const ZONES = [[CONFIG.price.min, 1000, 94], [100000, 10000, 90], [1000000, 100000, 90]];
+const priceAt = (pos) => { for (const [from, step, n] of ZONES) { if (pos <= n) return from + pos * step; pos -= n; } return CONFIG.price.max; };
+const posOf = (v) => { let sum = 0; for (const [from, step, n] of ZONES) { if (v <= from + step * n) return sum + Math.max(0, Math.round((v - from) / step)); sum += n; } return sum; };
+const stepOf = (f, d = 0) => {
+  if (f === 'months') return 1;
+  const v = (val('price') || 0) + d;
+  if (f === 'price') return v < 100000 ? 1000 : v < 1000000 ? 10000 : 100000;
+  return v <= 200000 ? 500 : v <= 1000000 ? 5000 : 50000;
+};
 const SLIDE = {
-  price: { min: CONFIG.price.min, max: 266000, step: 1000, less: 'Дешевле на 1 000', more: 'Дороже на 1 000' },
-  down: { min: 0, max: 100000, step: 500, less: 'Взнос меньше на 500', more: 'Взнос больше на 500' },
-  months: { min: 1, max: 24, step: 1, less: 'Меньше на месяц', more: 'Больше на месяц' },
+  price: { min: 0, max: 274, step: 1, less: 'Дешевле', more: 'Дороже' },
+  down: { min: 0, max: 100000, step: 500, less: 'Взнос меньше', more: 'Взнос больше' },
+  months: { min: 1, max: CONFIG.months.max, step: 1, less: 'Меньше на месяц', more: 'Больше на месяц' },
 };
 const FIELDS = Object.keys(SLIDE);
 let last = '';
@@ -32,14 +44,23 @@ const pretty = (raw) => { const v = parse(raw); return v === null || Number.isNa
 function seed() {
   if (s.own) return;
   const p = val('price'), r = standard(p);
-  s.down = String(r.ok ? r.down : p >= CONFIG.price.min && p < CONFIG.price.below ? Math.max(standardDown(p), p - CONFIG.rest.max) : 0);
+  s.down = String(r.ok ? r.down : 0);
   s.months = String(r.ok ? r.months : 8);
+}
+
+// Длинная сумма становится мельче, чтобы влезть в ценник
+function fit() {
+  const b = $('.big');
+  if (!b) return;
+  b.style.fontSize = '';
+  if (b.scrollWidth > b.clientWidth) b.style.fontSize = Math.floor((parseFloat(getComputedStyle(b).fontSize) * b.clientWidth) / b.scrollWidth) + 'px';
 }
 
 function drawTag(r, why) {
   $('#tag').innerHTML = r.ok
     ? `<p>Платёж в месяц</p><div class="big">${rub(r.payment)}</div><div class="sum"><span>${term(r.months)}</span><span>Всего ${rub(r.total)}</span></div>`
     : `<p class="stop">Расчёт недоступен</p><p>${why.text}</p>`;
+  fit();
   const key = r.ok ? String(r.payment) : 'no';
   const hang = $('.hang');
   if (last && last !== key && !hang.classList.contains('swing')) hang.classList.add('swing');
@@ -77,8 +98,10 @@ function drawFields(r, why) {
     input.setAttribute('aria-invalid', bad);
     p.hidden = !bad;
     if (p.textContent !== (bad ? why.text : '')) p.textContent = bad ? why.text : '';
-    if (f === 'down') range.max = val('price') > 0 ? val('price') : SLIDE.down.max;
-    range.value = parse(shown[f]) || 0;
+    if (f === 'down') { range.max = val('price') > 0 ? val('price') : SLIDE.down.max; range.step = stepOf(f); }
+    const v = parse(shown[f]) || 0;
+    range.value = f === 'price' ? posOf(v) : v;
+    range.setAttribute('aria-valuetext', f === 'months' ? term(v) : rub(v));
     range.style.setProperty('--p', ((range.value - range.min) / (range.max - range.min || 1)) * 100 + '%');
   }
   $('[data-field=months] .box i').textContent = parse(shown.months) > 0 ? monthsWord(parse(shown.months)) : 'мес';
@@ -90,7 +113,7 @@ function draw() {
   const r = compute(), why = r.ok ? null : reason(r);
   document.querySelectorAll('[data-mode]').forEach((b) => { b.setAttribute('aria-checked', b.dataset.mode === s.mode); b.tabIndex = b.dataset.mode === s.mode ? 0 : -1; });
   drawFields(r, why); drawTag(r, why); drawInfo(r); drawChart(r);
-  $('#copy').disabled = !r.ok;
+  $('#copy').disabled = $('#shot').disabled = !r.ok;
   const wa = $('#wa');
   wa.setAttribute('aria-disabled', !r.ok);
   if (r.ok) wa.href = 'https://wa.me/?text=' + encodeURIComponent(clientText(r)); else wa.removeAttribute('href');
@@ -119,7 +142,7 @@ for (const f of FIELDS) {
   });
   input.addEventListener('blur', draw);
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') input.blur(); });
-  $('#r-' + f).addEventListener('input', (e) => { document.activeElement === input && input.blur(); set(f, e.target.value); });
+  $('#r-' + f).addEventListener('input', (e) => { document.activeElement === input && input.blur(); set(f, f === 'price' ? priceAt(Number(e.target.value)) : e.target.value); });
 }
 
 function mode(m) { if (m === s.mode) return; s.mode = m; if (m === 'individual') seed(); draw(); }
@@ -130,10 +153,11 @@ document.addEventListener('click', (e) => {
   if (b.dataset.mode) mode(b.dataset.mode);
   if (b.dataset.hint) set('months', b.dataset.hint);
   if (b.dataset.step) {
-    const f = b.dataset.step, o = SLIDE[f], d = Number(b.dataset.dir), v = val(f) || 0;
-    const max = f === 'price' ? CONFIG.price.below - 1 : f === 'down' ? val('price') || 0 : 999;
-    const next = d > 0 ? (Math.floor(v / o.step) + 1) * o.step : (Math.ceil(v / o.step) - 1) * o.step;
-    set(f, Math.min(max, Math.max(o.min, next)));
+    const f = b.dataset.step, d = Number(b.dataset.dir), v = val(f) || 0, step = stepOf(f, d < 0 ? -1 : 0);
+    const max = f === 'price' ? CONFIG.price.max : f === 'down' ? val('price') || 0 : CONFIG.months.max;
+    const min = f === 'price' ? CONFIG.price.min : f === 'down' ? 0 : 1;
+    const next = d > 0 ? (Math.floor(v / step) + 1) * step : (Math.ceil(v / step) - 1) * step;
+    set(f, Math.min(max, Math.max(min, next)));
   }
 });
 $('.modes').addEventListener('keydown', (e) => {
@@ -152,7 +176,7 @@ $('#copy').addEventListener('click', async () => {
     document.body.append(t); t.select(); done = document.execCommand('copy'); t.remove();
   }
   b.textContent = done ? 'Скопировано' : 'Не скопировалось';
-  clearTimeout(b.t); b.t = setTimeout(() => { b.textContent = 'Скопировать расчёт'; }, 1800);
+  clearTimeout(b.t); b.t = setTimeout(() => { b.textContent = 'Копировать текст'; }, 1800);
 });
 
 // Тема: как на устройстве, пока человек не выбрал сам
@@ -168,6 +192,9 @@ $('#theme').addEventListener('click', () => { s.theme = theme() === 'dark' ? 'li
 night.addEventListener('change', theme);
 
 chartEvents();
+cardEvents(compute);
+addEventListener('resize', fit);
+document.fonts.ready.then(fit);
 theme();
 draw();
 

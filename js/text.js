@@ -1,5 +1,5 @@
 // Числа, слова и готовые тексты.
-import { CONFIG } from './config.js?v=3fe47b63';
+import { CONFIG } from './config.js?v=03f96f60';
 
 const NB = '\u00a0';
 export const num = (x) => {
@@ -13,6 +13,7 @@ export function monthsWord(n) {
   if (a > 10 && a < 20) return 'месяцев';
   return b === 1 ? 'месяц' : b > 1 && b < 5 ? 'месяца' : 'месяцев';
 }
+export const paysWord = (n) => ({ месяц: 'платёж', месяца: 'платежа', месяцев: 'платежей' })[monthsWord(n)];
 export const term = (n) => n + NB + monthsWord(n);
 
 // Поле ввода: null пусто, NaN не целое число. Пробелы между разрядами можно.
@@ -22,7 +23,7 @@ export function parse(raw) {
   return /^\d{1,12}$/.test(s) ? Number(s) : NaN;
 }
 
-const low = num(CONFIG.price.min), high = num(CONFIG.price.below), max = num(CONFIG.rest.max);
+const low = num(CONFIG.price.min), high = num(CONFIG.price.max), long = CONFIG.months.max;
 
 // Почему нельзя посчитать. field: у какого поля показать.
 export function reason(r) {
@@ -30,16 +31,13 @@ export function reason(r) {
     case 'price-empty': return { field: 'price', text: 'Введите стоимость товара' };
     case 'price-bad': return { field: 'price', text: 'Стоимость: целое число рублей без минуса' };
     case 'price-low': return { field: 'price', text: `Стоимость товара от ${low}${NB}₽` };
-    case 'price-high': return { field: 'price', text: `Стоимость товара меньше ${high}${NB}₽` };
+    case 'price-high': return { field: 'price', text: `Стоимость товара до ${high}${NB}₽` };
     case 'rest-low': return { field: 'price', text: `Остаток меньше ${num(CONFIG.rest.minStandard)}${NB}₽` };
-    case 'rest-high': return r.needDown
-      ? { field: 'down', text: `Остаток больше ${max}${NB}₽. Нужен взнос от ${rub(r.needDown)}` }
-      : { field: 'price', text: `Остаток ${rub(r.rest)}, а можно до ${max}${NB}₽. Увеличьте взнос в индивидуальном режиме` };
     case 'down-empty': return { field: 'down', text: 'Введите взнос. Без взноса: 0' };
     case 'down-bad': return { field: 'down', text: 'Взнос: целое число рублей без минуса' };
     case 'down-high': return { field: 'down', text: 'Взнос больше стоимости товара' };
     case 'months-empty': return { field: 'months', text: 'Введите срок' };
-    default: return { field: 'months', text: 'Срок: целое число месяцев, от 1' };
+    default: return { field: 'months', text: `Срок: целое число месяцев, от 1 до ${long}` };
   }
 }
 

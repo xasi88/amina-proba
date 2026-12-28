@@ -1,15 +1,9 @@
 // Лестница платежей: столбик месяца показывает, сколько внесено всего. Палец ведёт по столбикам.
-import { schedule } from './calc.js?v=3fe47b63';
-import { rub } from './text.js?v=3fe47b63';
+import { schedule } from './calc.js?v=03f96f60';
+import { rub } from './text.js?v=03f96f60';
 
-const MAX = 60; // больше столбиков на телефоне не различить: длинный срок показываем через равные промежутки
 const $ = (s) => document.querySelector(s);
 let rows = [], cur = 1, shape = '';
-
-function pick(all) {
-  if (all.length <= MAX + 1) return all;
-  return Array.from({ length: MAX + 1 }, (_, i) => all[Math.round((i * (all.length - 1)) / MAX)]);
-}
 
 function select(i) {
   cur = Math.max(0, Math.min(rows.length - 1, i));
@@ -26,13 +20,12 @@ export function drawChart(r) {
   const cols = $('#cols'), nums = $('#nums');
   $('.chart').hidden = !r.ok;
   if (!r.ok) return;
-  rows = pick(schedule(r));
+  rows = schedule(r);
   const key = rows.map((x) => x.n).join();
   if (key !== shape) {
     shape = key;
     cols.innerHTML = rows.map(() => '<div class="col"><i class="now"></i><i class="old"></i><i class="dn"></i></div>').join('');
-    const every = Math.ceil((rows.length - 1) / (r.months > 99 ? 8 : 12));
-    nums.innerHTML = rows.map((x, i) => `<span>${i % every ? '' : x.n}</span>`).join('');
+    nums.innerHTML = rows.map((x) => `<span>${x.n}</span>`).join('');
     for (const e of [cols, nums]) e.style.setProperty('--n', rows.length);
     cols.setAttribute('aria-valuemax', r.months);
   }

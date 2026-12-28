@@ -1,6 +1,6 @@
 // Математика калькулятора: без экрана. Проверяют тесты в tests/.
 // Деньги: целые рубли. Дроби считаются целыми числами BigInt, поэтому округление не ошибается.
-import { CONFIG } from './config.js?v=3fe47b63';
+import { CONFIG } from './config.js?v=03f96f60';
 
 // '0.0533333333333333' -> { n: 533333333333333n, d: 10000000000000000n }
 function fraction(text) {
@@ -37,7 +37,7 @@ function checkPrice(price, c) {
   if (price === null || price === undefined) return no('price-empty');
   if (!isWhole(price) || price < 0) return no('price-bad');
   if (price < c.price.min) return no('price-low');
-  if (price >= c.price.below) return no('price-high');
+  if (price > c.price.max) return no('price-high');
   return null;
 }
 
@@ -62,7 +62,6 @@ export function standard(price, c = CONFIG) {
   const down = standardDown(price, c);
   const rest = price - down;
   if (rest < c.rest.minStandard) return no('rest-low', { rest });
-  if (rest > c.rest.max) return no('rest-high', { rest, down });
   return finish(price, down, standardMonths(rest, c), c);
 }
 
@@ -74,9 +73,9 @@ export function individual(price, down, months, c = CONFIG) {
   if (!isWhole(down) || down < 0) return no('down-bad');
   if (down > price) return no('down-high');
   const rest = price - down;
-  if (rest > c.rest.max) return no('rest-high', { rest, down, needDown: price - c.rest.max });
   if (months === null || months === undefined) return no('months-empty', { rest });
   if (!isWhole(months) || months < 1) return no('months-bad', { rest });
+  if (months > c.months.max) return no('months-high', { rest });
   return finish(price, down, months, c);
 }
 
