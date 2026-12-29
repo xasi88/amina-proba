@@ -1,10 +1,10 @@
 // Новая рассрочка и правка: данные клиента, товар, условия. Платёж считается сразу.
-import { rub, term } from '../text.js?v=1923e3a7';
-import { errors, terms } from '../deals.js?v=1923e3a7';
-import { today } from '../dates.js?v=1923e3a7';
-import { DOC, ME } from '../base.js?v=1923e3a7';
-import { sponsor } from '../money.js?v=1923e3a7';
-import { esc, grouped, head, pretty } from './ui.js?v=1923e3a7';
+import { rub, term } from '../text.js?v=e78bbf54';
+import { errors, terms } from '../deals.js?v=e78bbf54';
+import { today } from '../dates.js?v=e78bbf54';
+import { DOC, ME } from '../base.js?v=e78bbf54';
+import { till } from '../books.js?v=e78bbf54';
+import { esc, grouped, head, pretty } from './ui.js?v=e78bbf54';
 
 const FIELDS = [
   ['name', 'ФИО клиента', 'autocomplete="off" autocapitalize="words" maxlength="80"'],
@@ -32,8 +32,8 @@ export function price(f, old) {
 
 // Хватает ли свободных денег. Только предупреждаем: решает человек
 export function enough(s, f, old) {
-  const t = terms(f, old), x = sponsor(s, f.sponsor, today());
-  const free = x.free + (old?.sponsor === f.sponsor ? old.price - old.down : 0), need = t.ok ? t.price - t.down : 0;
+  const t = terms(f, old);
+  const free = till(s, f.sponsor, today()).rest + (old?.sponsor === f.sponsor ? old.price - old.down : 0), need = t.ok ? t.price - t.down : 0;
   return need > free ? `Свободно ${rub(Math.max(0, free))}, а нужно ${rub(need)}. Сохранить всё равно можно.` : `Свободно ${rub(free)}`;
 }
 const chooser = (s, f, old) => `<div class="put" data-put="sponsor"><label for="f-sponsor">На чьи деньги</label><select id="f-sponsor" name="sponsor">${s.sponsors.map((x) => `<option value="${x.id}"${x.id === f.sponsor ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select><p class="hint" id="f-free">${enough(s, f, old)}</p><p class="why" hidden></p></div>`;

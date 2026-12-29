@@ -1,6 +1,6 @@
 // Оплаты: график, остаток, просрочка, правка задним числом. Без экрана, проверяют тесты.
 // Каждая правка оставляет запись в истории (log). at: когда правили, «ГГГГ-ММ-ДДTЧЧ:ММ», местное время.
-import { addMonths, daysBetween } from './dates.js?v=1923e3a7';
+import { addMonths, daysBetween } from './dates.js?v=e78bbf54';
 
 export const dueOf = (d, n) => d.dues?.[n] || addMonths(d.date, n); // срок по графику или перенесённый (Т-80)
 export const paidSum = (d) => d.pays.reduce((s, p) => s + p.sum, 0);

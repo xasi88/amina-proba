@@ -1,9 +1,9 @@
 // Учёт по месяцам: сколько дохода пришло, чья доля, что выплачено и что осталось (Т-104 - Т-107).
 // Одни и те же числа берут карточка спонсора, страница месяца, статистика и Excel.
-import { ME } from './base.js?v=1923e3a7';
-import { status } from './pays.js?v=1923e3a7';
-import { rub } from './text.js?v=1923e3a7';
-import { balance, cameIncome, flow, income, sponsor } from './money.js?v=1923e3a7';
+import { ME } from './base.js?v=e78bbf54';
+import { status } from './pays.js?v=e78bbf54';
+import { rub } from './text.js?v=e78bbf54';
+import { balance, cameIncome, flow, income, sponsor } from './money.js?v=e78bbf54';
 
 const sum = (list, fn) => list.reduce((a, x) => a + fn(x), 0);
 // Раздать деньги по клеткам по порядку. Возвращает, что не поместилось
@@ -73,6 +73,15 @@ export function leftOf(s, kind, id, month = '', b = books(s)) {
   return sum(list.filter((c) => !month || c.month === month), (c) => Math.max(0, mine ? c.mine - c.minePaid : c.his - c.hisPaid));
 }
 export const myShare = (s, id, b) => leftOf(s, 'take', id, '', b);
+
+// Касса одной карточки (Т-109): сколько его денег лежит в кассе сейчас и сколько останется, когда оба заберут своё.
+// his ещё не выплачено ему, mine я ещё не забрал, taken уже забрал. Сумма cash по всем карточкам равна кассе
+export function till(s, id, day, b = books(s)) {
+  const x = sponsor(s, id, day), me = id === ME, his = me ? 0 : x.due, mine = myShare(s, id, b);
+  const cash = x.free + (me ? -sum(s.sponsors.filter((y) => y.id !== ME), (y) => myShare(s, y.id, b)) : mine);
+  const out = me ? sum(s.moves.filter((m) => m.kind === 'out'), (m) => m.sum) : 0, paid = me ? 0 : x.paid;
+  return { cash, his, mine, rest: cash - his - mine, invest: x.invested, got: x.got, cost: x.cost, back: x.back, out, paid, taken: x.invested + x.got - x.cost - x.back - out - paid - cash };
+}
 
 // was: прежняя сумма, когда правим запись. Уменьшить её можно всегда
 export function moveErrors(s, v, kind, day, was = 0) {
