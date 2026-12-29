@@ -1,15 +1,15 @@
 // Действия кнопок (data-do). Меняют записи через base.change, экран перерисовывает router.
-import { ME, change, copyText, newId, parseCopy, read, restore } from './base.js?v=3b992f70';
-import { iso, today, isDate } from './dates.js?v=3b992f70';
-import { addPay, delPay, dueError, dueOf, editPay, moveDue, payErrors, status } from './pays.js?v=3b992f70';
-import { KINDS, dropSponsor, moveErrors, sponsor } from './money.js?v=3b992f70';
-import { addPrimer, dropPrimer, hasPrimer } from './primer.js?v=3b992f70';
-import { sheets, workbook } from './xlsx.js?v=3b992f70';
-import { tel } from './deals.js?v=3b992f70';
-import { rub } from './text.js?v=3b992f70';
-import { ask, toast } from './dialog.js?v=3b992f70';
-import { openDeed } from './paper.js?v=3b992f70';
-import { ding, prefs, setPref } from './prefs.js?v=3b992f70';
+import { ME, change, copyText, newId, parseCopy, read, restore } from './base.js?v=ee45e158';
+import { iso, today, isDate } from './dates.js?v=ee45e158';
+import { addPay, delPay, dueError, dueOf, editPay, moveDue, payErrors, status } from './pays.js?v=ee45e158';
+import { KINDS, dropSponsor, moveErrors, myShare, sponsor } from './money.js?v=ee45e158';
+import { addPrimer, dropPrimer, hasPrimer } from './primer.js?v=ee45e158';
+import { sheets, workbook } from './xlsx.js?v=ee45e158';
+import { tel } from './deals.js?v=ee45e158';
+import { rub } from './text.js?v=ee45e158';
+import { ask, toast } from './dialog.js?v=ee45e158';
+import { openDeed } from './paper.js?v=ee45e158';
+import { ding, prefs, setPref } from './prefs.js?v=ee45e158';
 
 const now = () => { const d = new Date(); return `${iso(d)}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 const deal = (s, id) => s.deals.find((d) => d.id === id);
@@ -20,7 +20,7 @@ function download(name, data, type) {
   const a = Object.assign(document.createElement('a'), { href: url, download: name });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
-const pastMove = (text) => ({ invest: 'Вложение', payout: 'Выплата дохода', back: 'Возврат вложенного', out: 'Расход' })[text];
+const pastMove = (text) => ({ invest: 'Вложение', payout: 'Выплата дохода', back: 'Возврат вложенного', take: 'Моя доля', out: 'Расход' })[text];
 
 export const actions = {
   async pay({ id }) {
@@ -66,17 +66,17 @@ export const actions = {
   'fund-new': () => fund(null),
   'fund-edit': ({ id }) => fund(id),
   async 'fund-drop'({ id }) {
-    const s = read(), who = s.sponsors.find((x) => x.id === id), mine = (list) => list.filter((x) => x.sponsor === id).length, deals = mine(s.deals), moves = mine(s.moves);
+    const s = read(), who = s.sponsors.find((x) => x.id === id), mine = (list) => list.filter((x) => x.sponsor === id).length, deals = mine(s.deals), moves = mine(s.moves.filter((m) => m.kind !== 'take'));
     const text = [`${who.name}.`, deals && `Его рассрочек: ${deals}. Они останутся и перейдут в «Мои деньги».`, moves && `Записей о его деньгах: ${moves}. Они удалятся, касса изменится.`, !deals && !moves && 'Рассрочек и денег у него нет.', 'Вернуть спонсора будет нельзя.'].filter(Boolean).join(' ');
     if (!(await ask({ title: 'Удалить спонсора?', text, ok: 'Удалить', no: 'Оставить', danger: true }))) return;
     change((b) => dropSponsor(b, id));
     return '#/sponsory';
   },
   async move({ kind, id }) {
-    const s = read(), x = sponsor(s, id, today());
-    const text = kind === 'payout' ? `Заработано и не выплачено: ${rub(x.due)}` : kind === 'back' ? `Сейчас вложено: ${rub(x.work)}` : '';
+    const s = read(), x = sponsor(s, id, today()), can = kind === 'take' ? myShare(s, id, today()) : 0;
+    const text = kind === 'take' ? (can ? `Можно забрать: ${rub(can)}` : 'Пока забирать нечего. Ваша доля приходит, когда клиенты платят.') : kind === 'payout' ? `Заработано и не выплачено: ${rub(x.due)}` : kind === 'back' ? `Сейчас вложено: ${rub(x.work)}` : '';
     const v = await ask({ title: `${pastMove(kind)}${kind === 'out' ? '' : `: ${x.who.name}`}`, text, ok: 'Записать', check: (y) => moveErrors(s, { ...y, sponsor: id }, kind, today()),
-      fields: [{ id: 'sum', label: 'Сумма, ₽', type: 'money', value: kind === 'payout' && x.due && id !== ME ? x.due : '' }, { id: 'date', label: 'Когда', type: 'date', value: today() }, note(kind === 'out' ? 'На что' : undefined)] });
+      fields: [{ id: 'sum', label: 'Сумма, ₽', type: 'money', value: can || (kind === 'payout' && x.due && id !== ME ? x.due : '') }, { id: 'date', label: 'Когда', type: 'date', value: today() }, note(kind === 'out' ? 'На что' : undefined)] });
     if (!v) return;
     change((b) => { b.moves.push({ id: newId(), kind, sponsor: id, ...v }); });
     toast(`Записано: ${rub(v.sum)}`);

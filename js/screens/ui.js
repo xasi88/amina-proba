@@ -1,5 +1,5 @@
 // Общее для экранов: защита текста, даты, суммы, шапка, значки, полосы.
-import { num, parse, rub } from '../text.js?v=3b992f70';
+import { num, parse, rub } from '../text.js?v=ee45e158';
 
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const NB = '\u00a0';

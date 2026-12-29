@@ -1,5 +1,5 @@
 // Память устройства: рассрочки, спонсоры, движения денег. При переходе на общую базу менять только этот файл.
-import { isDate } from './dates.js?v=3b992f70';
+import { isDate } from './dates.js?v=ee45e158';
 
 // Хранилище общее у живого сайта и пробы (один адрес github.io), поэтому у пробы ключи свои
 const TAIL = globalThis.location?.pathname.startsWith('/amina-proba/') ? '-proba' : '';
@@ -24,7 +24,7 @@ const goodDeal = (d) => ID.test(d.id) && text(d, ['name', 'phone', 'goods', 'mad
   && d.total === d.down + d.payment * d.months && d.total > 0 && all(d.pays, goodPay) && Array.isArray(d.log) && d.log.every((x) => x && goodLog(x))
   && d.dues && typeof d.dues === 'object' && Object.entries(d.dues).every(([n, x]) => n >= 1 && n <= d.months && isDate(x));
 const goodSponsor = (s) => ID.test(s.id) && text(s, ['name', 'phone', 'start']) && num(s.share) && s.share <= 100 && (s.id === ME || isDate(s.start));
-const goodMove = (m) => ID.test(m.id) && ['invest', 'payout', 'back', 'out'].includes(m.kind) && num(m.sum) && m.sum > 0 && isDate(m.date) && text(m, ['note', 'sponsor']);
+const goodMove = (m) => ID.test(m.id) && ['invest', 'payout', 'back', 'take', 'out'].includes(m.kind) && num(m.sum) && m.sum > 0 && isDate(m.date) && text(m, ['note', 'sponsor']);
 export function good(s) {
   if (!s || s.v !== 1 || !all(s.deals, goodDeal) || !all(s.sponsors, goodSponsor) || !all(s.moves, goodMove) || (s.seller !== undefined && !(s.seller && text(s.seller, SELLER) && ['undefined', 'string'].includes(typeof s.seller.shop)))) return false;
   const ids = new Set(s.sponsors.map((x) => x.id));

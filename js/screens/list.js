@@ -1,10 +1,10 @@
 // Раздел «Рассрочки»: сколько должны, отбор, поиск, список. Экран «Итоги».
-import { rub } from '../text.js?v=3b992f70';
-import { search } from '../deals.js?v=3b992f70';
-import { ahead, behind, income, sponsor, totals } from '../money.js?v=3b992f70';
-import { hasPrimer } from '../primer.js?v=3b992f70';
-import { ME } from '../base.js?v=3b992f70';
-import { count, days, day, empty, esc, head, line, money, months, next, progress, short } from './ui.js?v=3b992f70';
+import { rub } from '../text.js?v=ee45e158';
+import { search } from '../deals.js?v=ee45e158';
+import { ahead, behind, income, sponsor, totals } from '../money.js?v=ee45e158';
+import { hasPrimer } from '../primer.js?v=ee45e158';
+import { ME } from '../base.js?v=ee45e158';
+import { count, days, day, empty, esc, head, line, money, months, next, progress, short } from './ui.js?v=ee45e158';
 
 export const TABS = { all: 'Все', late: 'Просрочили', ok: 'Платят', done: 'Закрыты' };
 const RANK = { late: 0, ok: 1, done: 2 };
@@ -44,7 +44,7 @@ export function totalsScreen(s, today) {
   const share = theirs.reduce((a, x) => a + x.earned, 0);
   return `${head('Итоги', '#/rassrochki')}<div class="two"><div>
       <section class="total"><p>Доход пришёл</p><div class="big">${rub(t.came)}</div>${progress(t.came, t.income, `Когда все заплатят: ${rub(t.income)}`)}</section>
-      <dl class="facts">${money('Мой доход из него', mine.earned + mine.others)}${money('Доход спонсоров', share)}</dl>
+      <dl class="facts">${money('Мой доход из него', mine.earned + mine.others)}${money('Из него забрал', mine.paid)}${money('Доход спонсоров', share)}</dl>
       <h2>Ждём по месяцам</h2>${months(ahead(s.deals, today), t.late)}
       <h2>Пришло по месяцам</h2>${months(behind(s.deals, today))}
     </div><div>
