@@ -1,6 +1,8 @@
 // Таблица Excel без чужих библиотек: файл .xlsx это zip из нескольких текстов.
-import { status } from './pays.js?v=ee45e158';
-import { flow } from './money.js?v=ee45e158';
+import { status } from './pays.js?v=1923e3a7';
+import { ME } from './base.js?v=1923e3a7';
+import { flow } from './money.js?v=1923e3a7';
+import { books } from './books.js?v=1923e3a7';
 
 const enc = new TextEncoder();
 const TABLE = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
@@ -49,6 +51,8 @@ export function sheets(state, day) {
       return r;
     })]];
   });
+  const b = books(state), cells = state.sponsors.flatMap((l) => b.by.get(l.id).map((c) => [c.month, l.id === ME ? 'Мои деньги' : l.name, c.got, c.came, c.his, c.hisPaid, c.mine, c.minePaid]));
+  out.push(['По месяцам', [['Месяц', 'Спонсор', 'Заплатили', 'Доход', 'Его доля', 'Выплачено ему', 'Моя доля', 'Забрал я'], ...cells.sort((x, y) => x[0].localeCompare(y[0])).map(([m, ...r]) => [m.split('-').reverse().join('.'), ...r])]]);
   out.push(['Касса', [['Дата', 'Что', 'Кто или что', 'Сумма'], ...flow(state).map((r) => [ru(r.date), r.what, r.who, r.sum])]]);
   return out;
 }

@@ -1,10 +1,10 @@
 // Новая рассрочка и правка: данные клиента, товар, условия. Платёж считается сразу.
-import { rub, term } from '../text.js?v=ee45e158';
-import { errors, terms } from '../deals.js?v=ee45e158';
-import { today } from '../dates.js?v=ee45e158';
-import { DOC, ME } from '../base.js?v=ee45e158';
-import { sponsor } from '../money.js?v=ee45e158';
-import { esc, grouped, head, pretty } from './ui.js?v=ee45e158';
+import { rub, term } from '../text.js?v=1923e3a7';
+import { errors, terms } from '../deals.js?v=1923e3a7';
+import { today } from '../dates.js?v=1923e3a7';
+import { DOC, ME } from '../base.js?v=1923e3a7';
+import { sponsor } from '../money.js?v=1923e3a7';
+import { esc, grouped, head, pretty } from './ui.js?v=1923e3a7';
 
 const FIELDS = [
   ['name', 'ФИО клиента', 'autocomplete="off" autocapitalize="words" maxlength="80"'],

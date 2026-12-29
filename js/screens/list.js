@@ -1,10 +1,10 @@
-// Раздел «Рассрочки»: сколько должны, отбор, поиск, список. Экран «Итоги».
-import { rub } from '../text.js?v=ee45e158';
-import { search } from '../deals.js?v=ee45e158';
-import { ahead, behind, income, sponsor, totals } from '../money.js?v=ee45e158';
-import { hasPrimer } from '../primer.js?v=ee45e158';
-import { ME } from '../base.js?v=ee45e158';
-import { count, days, day, empty, esc, head, line, money, months, next, progress, short } from './ui.js?v=ee45e158';
+// Раздел «Рассрочки»: сколько должны, отбор, поиск, список. Статистика: `stats.js`.
+import { rub } from '../text.js?v=1923e3a7';
+import { search } from '../deals.js?v=1923e3a7';
+import { totals } from '../money.js?v=1923e3a7';
+import { hasPrimer } from '../primer.js?v=1923e3a7';
+import { days, empty, esc, head, line, next, short } from './ui.js?v=1923e3a7';
+import { statsLink } from './stats.js?v=1923e3a7';
 
 export const TABS = { all: 'Все', late: 'Просрочили', ok: 'Платят', done: 'Закрыты' };
 const RANK = { late: 0, ok: 1, done: 2 };
@@ -31,25 +31,10 @@ export function listScreen(s, today, view) {
   }
   const t = totals(s, today), n = { all: t.list.length, late: t.lateCount, done: t.done, ok: t.list.length - t.lateCount - t.done };
   return `${head('Рассрочки')}${primerNote(s)}
-    <a class="total" href="#/itogi"><p>Мне должны ${next}</p><div class="big">${rub(t.left)}</div>
-      <dl>${line('Просрочили', rub(t.late), t.late ? 'bad' : '')}${line('Ждём в этом месяце', rub(t.month))}</dl></a>
+    <a class="total" href="#/itogi/vse"><p>Мне должны ${next}</p><div class="big">${rub(t.left)}</div>
+      <dl>${line('Просрочили', rub(t.late), t.late ? 'bad' : '')}${line('Ждём в этом месяце', rub(t.month))}</dl></a>${statsLink(s, today)}
     <label class="find"><span>Найти</span><input id="find" type="search" autocomplete="off" placeholder="Имя, товар или телефон" value="${esc(view.find)}"></label>
     <div class="chips" role="group" aria-label="Кого показать">${Object.entries(TABS).map(([k, name]) => `<button type="button" data-do="tab" data-tab-id="${k}" aria-pressed="${view.tab === k}">${name} <b>${n[k]}</b></button>`).join('')}</div>
     <ul class="deals" id="deals">${rows(t, view)}</ul>`;
 }
 
-export function totalsScreen(s, today) {
-  const t = totals(s, today), owe = t.list.filter((x) => x.s.left).sort((a, b) => b.s.left - a.s.left).slice(0, 5);
-  const mine = sponsor(s, ME, today), theirs = s.sponsors.filter((x) => x.id !== ME).map((x) => sponsor(s, x.id, today));
-  const share = theirs.reduce((a, x) => a + x.earned, 0);
-  return `${head('Итоги', '#/rassrochki')}<div class="two"><div>
-      <section class="total"><p>Доход пришёл</p><div class="big">${rub(t.came)}</div>${progress(t.came, t.income, `Когда все заплатят: ${rub(t.income)}`)}</section>
-      <dl class="facts">${money('Мой доход из него', mine.earned + mine.others)}${money('Из него забрал', mine.paid)}${money('Доход спонсоров', share)}</dl>
-      <h2>Ждём по месяцам</h2>${months(ahead(s.deals, today), t.late)}
-      <h2>Пришло по месяцам</h2>${months(behind(s.deals, today))}
-    </div><div>
-      <h2>Все рассрочки</h2>
-      <dl class="facts">${line('Сколько', `${count(t.list.length)}, закрыто ${t.done}`)}${money('Закупки', t.cost)}${money('Продажи', t.sale)}${money('Получено', t.got)}${money('Осталось получить', t.left)}${money('Просрочено', t.late, t.late ? 'bad' : '')}</dl>
-      <h2>Кто должен больше всех</h2>${owe.length ? `<ul class="deals one">${owe.map(row).join('')}</ul>` : '<p>Никто не должен.</p>'}
-    </div></div>`;
-}

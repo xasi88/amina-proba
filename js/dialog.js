@@ -1,16 +1,16 @@
 // Одно окно для вопросов и коротких форм, и подсказка внизу экрана.
-import { esc, pretty, grouped } from './screens/ui.js?v=ee45e158';
-import { parse } from './text.js?v=ee45e158';
+import { esc, pretty, grouped } from './screens/ui.js?v=1923e3a7';
+import { parse } from './text.js?v=1923e3a7';
 
 const $ = (s) => document.querySelector(s);
 const TYPE = { money: 'inputmode="numeric" maxlength="16"', int: 'inputmode="numeric" maxlength="3"', date: 'type="date" min="2000-01-01" max="2099-12-31"', text: 'maxlength="120"', tel: 'type="tel" inputmode="tel" maxlength="24"' };
 const number = (f) => f.type === 'money' || f.type === 'int';
 
-// fields: [{ id, label, type, value }]. check(значения) возвращает { поле: ошибка }. Ответ: значения или null
+// fields: [{ id, label, type, value }], у type select ещё options: [[значение, слова]]. check(значения) возвращает { поле: ошибка }. Ответ: значения или null
 export function ask({ title, text = '', fields = [], ok = 'Сохранить', no = 'Отмена', danger = false, check = () => ({}) }) {
   const box = $('#ask');
   box.innerHTML = `<form novalidate><h2 id="ask-h" tabindex="-1">${esc(title)}</h2>${text ? `<p>${esc(text)}</p>` : ''}
-    ${fields.map((f) => `<div class="put" data-ask="${f.id}"><label for="a-${f.id}">${f.label}</label><input id="a-${f.id}" name="${f.id}" autocomplete="off" ${TYPE[f.type]} value="${esc(f.type === 'money' ? pretty(String(f.value ?? '')) : f.value ?? '')}" aria-describedby="ae-${f.id}"><p class="why" id="ae-${f.id}" role="alert" hidden></p></div>`).join('')}
+    ${fields.map((f) => `<div class="put" data-ask="${f.id}"><label for="a-${f.id}">${f.label}</label>${f.type === 'select' ? `<select id="a-${f.id}" name="${f.id}">${f.options.map(([v, name]) => `<option value="${v}"${v === f.value ? ' selected' : ''}>${name}</option>`).join('')}</select>` : `<input id="a-${f.id}" name="${f.id}" autocomplete="off" ${TYPE[f.type]} value="${esc(f.type === 'money' ? pretty(String(f.value ?? '')) : f.value ?? '')}" aria-describedby="ae-${f.id}">`}<p class="why" id="ae-${f.id}" role="alert" hidden></p></div>`).join('')}
     <div class="pair"><button class="btn" type="button" id="ask-no">${no}</button><button class="btn ${danger ? 'danger' : 'main'}" type="submit" id="ask-ok">${ok}</button></div></form>`;
   const form = box.firstElementChild;
   return new Promise((done) => {

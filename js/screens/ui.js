@@ -1,5 +1,5 @@
 // Общее для экранов: защита текста, даты, суммы, шапка, значки, полосы.
-import { num, parse, rub } from '../text.js?v=ee45e158';
+import { num, parse, rub } from '../text.js?v=1923e3a7';
 
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const NB = '\u00a0';
@@ -7,6 +7,7 @@ const MONTHS = ['января', 'февраля', 'марта', 'апреля', 
 export const NAMES = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
 export const day = (s) => { const [y, m, d] = s.split('-').map(Number); return `${d}${NB}${MONTHS[m - 1]}${NB}${y}`; };
 export const short = (s) => { const [, m, d] = s.split('-').map(Number); return `${d}${NB}${MONTHS[m - 1]}`; };
+export const monthName = (s, big = false) => { const [y, m] = s.split('-').map(Number), n = NAMES[m - 1]; return `${big ? n : n.toLowerCase()}${NB}${y}`; };
 export const plural = (n, one, few, many) => { const a = n % 100, b = n % 10; return a > 10 && a < 20 ? many : b === 1 ? one : b > 1 && b < 5 ? few : many; };
 export const count = (n) => `${n}${NB}${plural(n, 'рассрочка', 'рассрочки', 'рассрочек')}`;
 export const days = (n) => `${n}${NB}${plural(n, 'день', 'дня', 'дней')}`;
@@ -27,7 +28,8 @@ export const line = (name, value, cls = '') => `<div${cls ? ` class="${cls}"` : 
 export const money = (name, x, cls) => line(name, signed(x), cls);
 const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>`;
 export const next = svg('M9.5 5l7 7-7 7');
-export const head = (title, back = '') => `<header class="bar">${back ? `<a class="icon" href="${back}" aria-label="Назад">${svg('M14.5 5l-7 7 7 7')}</a>` : ''}<h1 tabindex="-1">${title}</h1></header>`;
+export const prev = svg('M14.5 5l-7 7 7 7');
+export const head = (title, back = '') => `<header class="bar">${back ? `<a class="icon" href="${back}" aria-label="Назад">${prev}</a>` : ''}<h1 tabindex="-1">${title}</h1></header>`;
 export const empty = (title, text, more = '') => `<div class="empty"><h2>${title}</h2><p>${text}</p>${more}</div>`;
 export const broken = `${head('Амина')}${empty('Записи не читаются', 'Память этого устройства закрыта или повреждена. Мы ничего не меняем, чтобы не стереть записи. Покажите этот экран разработчику.')}`;
 export const progress = (part, all, text) => `<div class="prog"><i style="width:${all > 0 ? Math.max(0, Math.min(100, (part / all) * 100)) : 0}%"></i></div><p class="prog-t">${text}</p>`;

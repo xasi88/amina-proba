@@ -1,11 +1,11 @@
 // Окно с договором: отправить, распечатать, сохранить. Файлы готовы до нажатия: иначе телефон не даст их отправить.
-import { brief, deed } from './deed.js?v=ee45e158';
-import { tel } from './deals.js?v=ee45e158';
-import { today } from './dates.js?v=ee45e158';
-import { waLink } from './text.js?v=ee45e158';
-import { drawSheets, joined } from './sheet.js?v=ee45e158';
-import { pdf } from './pdf.js?v=ee45e158';
-import { toast } from './dialog.js?v=ee45e158';
+import { brief, deed } from './deed.js?v=1923e3a7';
+import { tel } from './deals.js?v=1923e3a7';
+import { today } from './dates.js?v=1923e3a7';
+import { waLink } from './text.js?v=1923e3a7';
+import { drawSheets, joined } from './sheet.js?v=1923e3a7';
+import { pdf } from './pdf.js?v=1923e3a7';
+import { toast } from './dialog.js?v=1923e3a7';
 
 const $ = (s) => document.querySelector(s);
 const win = $('#deed'), paper = $('#paper');

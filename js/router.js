@@ -1,16 +1,17 @@
 // Разделы и адреса экранов. Калькулятор живёт в index.html, остальные экраны рисуются в #view.
-import { change, onOther, read } from './base.js?v=ee45e158';
-import { today } from './dates.js?v=ee45e158';
-import { build } from './deals.js?v=ee45e158';
-import { totals } from './money.js?v=ee45e158';
-import { actions, openCopy } from './actions.js?v=ee45e158';
-import { toast } from './dialog.js?v=ee45e158';
-import { broken } from './screens/ui.js?v=ee45e158';
-import { listScreen, rows, totalsScreen } from './screens/list.js?v=ee45e158';
-import { dealScreen, monthScreen } from './screens/deal.js?v=ee45e158';
-import { cashScreen, fundScreen, fundsScreen } from './screens/money.js?v=ee45e158';
-import { newsScreen, settingsScreen } from './screens/settings.js?v=ee45e158';
-import { blank, check, formScreen, fromDeal, typed } from './screens/form.js?v=ee45e158';
+import { change, onOther, read } from './base.js?v=1923e3a7';
+import { today } from './dates.js?v=1923e3a7';
+import { build } from './deals.js?v=1923e3a7';
+import { totals } from './money.js?v=1923e3a7';
+import { actions, openCopy } from './actions.js?v=1923e3a7';
+import { toast } from './dialog.js?v=1923e3a7';
+import { broken } from './screens/ui.js?v=1923e3a7';
+import { listScreen, rows } from './screens/list.js?v=1923e3a7';
+import { fundMonthScreen, pickPeriod, statsScreen } from './screens/stats.js?v=1923e3a7';
+import { dealScreen, monthScreen } from './screens/deal.js?v=1923e3a7';
+import { cashScreen, fundScreen, fundsScreen } from './screens/money.js?v=1923e3a7';
+import { newsScreen, settingsScreen } from './screens/settings.js?v=1923e3a7';
+import { blank, check, formScreen, fromDeal, typed } from './screens/form.js?v=1923e3a7';
 
 const $ = (s) => document.querySelector(s);
 const view = $('#view');
@@ -24,7 +25,8 @@ const deal = (s, id) => s.deals.find((d) => d.id === id);
 // Экран отдаёт разметку или пусто, если такой записи нет
 const SCREENS = {
   rassrochki: ['left', (s) => listScreen(s, today(), look)],
-  itogi: ['left', (s) => totalsScreen(s, today())],
+  itogi: ['left', (s, at) => statsScreen(s, today(), at)],
+  d: ['right', (s, id, month) => fundMonthScreen(s, id, month)],
   r: ['left', (s, id) => deal(s, id) && dealScreen(s, deal(s, id), today())],
   m: ['left', (s, id, n) => deal(s, id) && Number(n) >= 1 && Number(n) <= deal(s, id).months && monthScreen(deal(s, id), Number(n), today())],
   novaya: ['left', (s) => { draft ||= blank(); if (!s.sponsors.some((x) => x.id === draft.sponsor)) draft.sponsor = 'me'; return formScreen(s, draft); }],
@@ -63,6 +65,7 @@ view.addEventListener('input', (e) => {
   if (e.target.name) { const x = form(); typed(read(), x.f, e.target, x.old); }
 });
 view.addEventListener('change', async (e) => {
+  if (['p-month', 'p-year'].includes(e.target.id)) { go(pickPeriod($('#p-month').value, $('#p-year').value)); return; }
   if (e.target.id !== 'copy-file' || !e.target.files[0]) return;
   try { await openCopy(e.target.files[0]); } catch { toast('Не сохранилось: память устройства закрыта или заполнена'); }
   paint();
