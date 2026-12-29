@@ -1,15 +1,15 @@
 // Экран калькулятора: поля, режимы, кнопки. Расчёт в calc.js.
-import { CONFIG } from './config.js?v=66199ff7';
-import { standard, individual } from './calc.js?v=66199ff7';
-import { num, rub, term, monthsWord, parse, reason, clientText, waLink } from './text.js?v=66199ff7';
-import { cardEvents } from './card.js?v=66199ff7';
-import { drags } from './drag.js?v=66199ff7';
-import { load, save } from './store.js?v=66199ff7';
-import { newDeal } from './router.js?v=66199ff7';
-import { applyTheme } from './prefs.js?v=66199ff7';
+import { CONFIG } from './config.js?v=71d0789a';
+import { standard, individual } from './calc.js?v=71d0789a';
+import { num, rub, term, monthsWord, parse, parseRate, rateText, reason, clientText, waLink } from './text.js?v=71d0789a';
+import { cardEvents } from './card.js?v=71d0789a';
+import { drags } from './drag.js?v=71d0789a';
+import { load, save } from './store.js?v=71d0789a';
+import { newDeal } from './router.js?v=71d0789a';
+import { applyTheme } from './prefs.js?v=71d0789a';
 
 const $ = (s) => document.querySelector(s);
-const START = { mode: 'standard', price: '50000', down: '', months: '', own: false };
+const START = { mode: 'standard', price: '50000', down: '', months: '', rate: rateText(CONFIG.rate), own: false };
 const s = { ...START, ...load() };
 if (parse(s.months) > CONFIG.months.max) s.months = String(CONFIG.months.max); // старый расчёт на длинный срок
 // Ползунок: удобные границы для пальца. Точную цифру, и больше границы тоже, пишут в поле.
@@ -41,7 +41,7 @@ for (const f of FIELDS) {
 
 const slideStep = (f) => (f === 'down' ? stepOf(f) : SLIDE[f].step);
 const val = (f) => parse(s[f]);
-const compute = () => (s.mode === 'standard' ? standard(val('price')) : individual(val('price'), val('down'), val('months')));
+const compute = () => (s.mode === 'standard' ? standard(val('price')) : individual(val('price'), val('down'), val('months'), parseRate(s.rate) ?? CONFIG.rate));
 const pretty = (raw) => { const v = parse(raw); return v === null || Number.isNaN(v) ? raw : num(v); };
 
 // Первый вход в индивидуальный режим: начинаем со стандартных условий. Свои цифры человека потом не трогаем.
@@ -95,8 +95,23 @@ function drawFields(r, why) {
     range.style.setProperty('--p', ((range.value - range.min) / (range.max - range.min || 1)) * 100 + '%');
   }
   $('[data-field=months] .box i').textContent = parse(shown.months) > 0 ? monthsWord(parse(shown.months)) : 'мес';
-  const h = own && r.ok ? r.hint : null;
-  $('#hint').innerHTML = !own ? 'Взнос и срок считаются сами' : !h ? '' : h === r.months ? 'Это рекомендуемый срок' : `<button class="quiet" type="button" data-hint="${h}">Рекомендуемый срок: ${term(h)}</button>`;
+  // Подсказка стоит у срока, под полями в индивидуальном режиме место процента (Т-112)
+  const h = own && r.ok && r.hint !== r.months ? r.hint : 0, tip = $('#advice');
+  tip.hidden = !h; tip.dataset.hint = h || '';
+  tip.textContent = h ? `Совет: ${h}\u00a0мес` : '';
+  drawRate(own, why);
+}
+
+// Процент под клиента: только в индивидуальном режиме. Обычный стоит сам
+function drawRate(own, why) {
+  const box = $('[data-rate]'), input = $('#rate'), p = $('#rate-why'), bad = why?.field === 'rate';
+  $('#hint').hidden = own;
+  for (const e of [box.querySelector('label'), box.querySelector('.box')]) e.hidden = !own;
+  if (document.activeElement !== input) input.value = s.rate;
+  box.classList.toggle('err', bad);
+  input.setAttribute('aria-invalid', bad);
+  p.hidden = !bad;
+  if (p.textContent !== (bad ? why.text : '')) p.textContent = bad ? why.text : '';
 }
 
 function draw() {
@@ -134,6 +149,11 @@ for (const f of FIELDS) {
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') input.blur(); });
   $('#r-' + f).addEventListener('input', (e) => { document.activeElement === input && input.blur(); set(f, f === 'price' ? priceAt(Number(e.target.value)) : e.target.value); });
 }
+
+$('#rate').addEventListener('input', (e) => { s.rate = e.target.value.trim(); draw(); });
+// Ушли из поля: пусто значит обычный процент, «3,» становится «3»
+$('#rate').addEventListener('blur', () => { const v = parseRate(s.rate) ?? CONFIG.rate; if (!Number.isNaN(v)) s.rate = rateText(v); draw(); });
+$('#rate').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
 
 drags(document, (f, v, on) => { held = on ? f : ''; set(f, f === 'price' ? priceAt(v) : v); }, () => { held = ''; draw(); });
 

@@ -10,14 +10,14 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="stylesheet" href="css/tokens.css?v=66199ff7">
-<link rel="stylesheet" href="css/main.css?v=66199ff7">
-<link rel="stylesheet" href="css/parts.css?v=66199ff7">
-<link rel="stylesheet" href="css/deals.css?v=66199ff7">
-<link rel="stylesheet" href="css/app.css?v=66199ff7">
-<link rel="stylesheet" href="css/deed.css?v=66199ff7">
+<link rel="stylesheet" href="css/tokens.css?v=71d0789a">
+<link rel="stylesheet" href="css/main.css?v=71d0789a">
+<link rel="stylesheet" href="css/parts.css?v=71d0789a">
+<link rel="stylesheet" href="css/deals.css?v=71d0789a">
+<link rel="stylesheet" href="css/app.css?v=71d0789a">
+<link rel="stylesheet" href="css/deed.css?v=71d0789a">
 <script>try{var g=function(k){return JSON.parse(localStorage.getItem(k)||'null')},t=(g('amina-prefs-1')||g('amina-kalk-1')||{}).theme;if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-<script type="module" src="js/app.js?v=66199ff7"></script>
+<script type="module" src="js/app.js?v=71d0789a"></script>
 </head>
 <body data-view="calc">
 <a class="icon" id="gear" href="#/nastrojki" aria-label="Настройки"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2.500h4l.6 3 1.9 1.1 2.9-1 2 3.5-2.3 2v2.100l2.3 2-2 3.5-2.9-1-1.9 1.1-.6 3h-4l-.6-3-1.9-1.1-2.9 1-2-3.5 2.3-2v-2.100l-2.3-2 2-3.5 2.9 1L9.4 5.500z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
@@ -33,8 +33,9 @@
     </div>
     <div class="field" data-field="price"><div class="line"><label for="price">Стоимость товара</label><span class="box"><input id="price" inputmode="numeric" autocomplete="off" maxlength="16"><i>₽</i></span></div></div>
     <div class="field" data-field="down"><div class="line"><label for="down">Первоначальный взнос</label><span class="box"><input id="down" inputmode="numeric" autocomplete="off" maxlength="16"><i>₽</i></span></div></div>
-    <div class="field" data-field="months"><div class="line"><label for="months">Срок рассрочки</label><span class="box"><input id="months" inputmode="numeric" autocomplete="off" maxlength="6"><i>мес</i></span></div></div>
-    <div class="under"><p id="hint"></p><button class="quiet" id="reset" type="button">Сбросить</button></div>
+    <div class="field" data-field="months"><div class="line"><label for="months">Срок рассрочки</label><button class="quiet" id="advice" type="button" hidden></button><span class="box"><input id="months" inputmode="numeric" autocomplete="off" maxlength="6"><i>мес</i></span></div></div>
+    <div class="under" data-rate><p id="hint">Взнос и срок считаются сами</p><label for="rate">Наценка в месяц</label><span class="box"><input id="rate" inputmode="decimal" autocomplete="off" maxlength="5" aria-describedby="rate-why"><i>%</i></span><button class="quiet" id="reset" type="button">Сбросить</button></div>
+    <p class="why" id="rate-why" role="alert" hidden></p>
   </section>
   <div class="result">
     <div class="hang">

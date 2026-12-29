@@ -1,6 +1,6 @@
 // Математика калькулятора: без экрана. Проверяют тесты в tests/.
 // Деньги: целые рубли. Дроби считаются целыми числами BigInt, поэтому округление не ошибается.
-import { CONFIG } from './config.js?v=66199ff7';
+import { CONFIG } from './config.js?v=71d0789a';
 
 // '0.25' -> { n: 25n, d: 100n }
 function fraction(text) {

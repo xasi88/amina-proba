@@ -1,5 +1,5 @@
 // Числа, слова и готовые тексты.
-import { CONFIG } from './config.js?v=66199ff7';
+import { CONFIG } from './config.js?v=71d0789a';
 
 const NB = '\u00a0';
 export const num = (x) => {
@@ -23,11 +23,11 @@ export function parse(raw) {
   return /^\d{1,12}$/.test(s) ? Number(s) : NaN;
 }
 
-// Ставка: «3,5» или «3.5», до сотых. Пусто: null, ошибка: NaN
+// Ставка: «3,5» или «3.5», до сотых. «3,» не ошибка: человек ещё печатает. Пусто: null, ошибка: NaN
 export function parseRate(raw) {
   const s = String(raw ?? '').replace(/[\s%]/g, '').replace(',', '.');
   if (!s) return null;
-  return /^\d{1,2}(\.\d{1,2})?$/.test(s) ? Number(s) : NaN;
+  return /^\d{1,2}(\.\d{0,2})?$/.test(s) ? Number(s) : NaN;
 }
 export const rateText = (x) => String(Math.round(x * 100) / 100).replace('.', ',');
 export const percent = (x) => rateText(x) + '%';

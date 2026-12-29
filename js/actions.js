@@ -1,17 +1,17 @@
 // Действия кнопок (data-do). Меняют записи через base.change, экран перерисовывает router.
-import { ME, change, copyText, newId, parseCopy, read, restore } from './base.js?v=66199ff7';
-import { iso, today, isDate } from './dates.js?v=66199ff7';
-import { addPay, delPay, dueError, dueOf, editPay, moveDue, payErrors, status } from './pays.js?v=66199ff7';
-import { KINDS, balance, dropSponsor, sponsor } from './money.js?v=66199ff7';
-import { leftOf, moveErrors } from './books.js?v=66199ff7';
-import { WAYS, monthName } from './screens/ui.js?v=66199ff7';
-import { addPrimer, dropPrimer, hasPrimer } from './primer.js?v=66199ff7';
-import { sheets, workbook } from './xlsx.js?v=66199ff7';
-import { tel } from './deals.js?v=66199ff7';
-import { rub } from './text.js?v=66199ff7';
-import { ask, toast } from './dialog.js?v=66199ff7';
-import { openDeed } from './paper.js?v=66199ff7';
-import { ding, prefs, setPref } from './prefs.js?v=66199ff7';
+import { ME, change, copyText, newId, parseCopy, read, restore } from './base.js?v=71d0789a';
+import { iso, today, isDate } from './dates.js?v=71d0789a';
+import { addPay, delPay, dueError, dueOf, editPay, moveDue, payErrors, status } from './pays.js?v=71d0789a';
+import { KINDS, balance, dropSponsor, sponsor } from './money.js?v=71d0789a';
+import { leftOf, moveErrors } from './books.js?v=71d0789a';
+import { WAYS, monthName } from './screens/ui.js?v=71d0789a';
+import { addPrimer, dropPrimer, hasPrimer } from './primer.js?v=71d0789a';
+import { sheets, workbook } from './xlsx.js?v=71d0789a';
+import { tel } from './deals.js?v=71d0789a';
+import { rub } from './text.js?v=71d0789a';
+import { ask, toast } from './dialog.js?v=71d0789a';
+import { openDeed } from './paper.js?v=71d0789a';
+import { ding, prefs, setPref } from './prefs.js?v=71d0789a';
 
 const now = () => { const d = new Date(); return `${iso(d)}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 const deal = (s, id) => s.deals.find((d) => d.id === id);
