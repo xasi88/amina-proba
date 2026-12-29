@@ -1,6 +1,6 @@
 // Математика калькулятора: без экрана. Проверяют тесты в tests/.
 // Деньги: целые рубли. Дроби считаются целыми числами BigInt, поэтому округление не ошибается.
-import { CONFIG } from './config.js?v=71d0789a';
+import { CONFIG } from './config.js?v=175703df';
 
 // '0.25' -> { n: 25n, d: 100n }
 function fraction(text) {
@@ -54,14 +54,15 @@ function finish(price, down, months, rate, c) {
   };
 }
 
-// Стандартный расчёт: известна только цена.
-export function standard(price, c = CONFIG) {
+// Стандартный расчёт: известна цена. Срок: из таблицы Excel или выбранный человеком, months (Т-113).
+export function standard(price, months = null, c = CONFIG) {
   const bad = checkPrice(price, c);
   if (bad) return bad;
   const down = standardDown(price, c);
   const rest = price - down;
   if (rest < c.rest.minStandard) return no('rest-low', { rest });
-  return finish(price, down, standardMonths(rest, c), c.rate, c);
+  if (months !== null && !(isWhole(months) && months >= c.months.min && months <= c.months.max)) return no('term-bad', { rest, down });
+  return finish(price, down, months ?? standardMonths(rest, c), c.rate, c);
 }
 
 // Индивидуальный расчёт: взнос, срок и ставку задаёт человек. Наименьшего остатка и наименьшего взноса здесь нет, как в Excel.

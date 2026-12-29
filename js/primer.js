@@ -1,7 +1,7 @@
 // Выдуманные записи для показа. Настоящих людей и телефонов здесь нет: кода 000 не бывает. Все номера записей начинаются с PRE.
-import { individual } from './calc.js?v=71d0789a';
-import { ME } from './base.js?v=71d0789a';
-import { addMonths, iso } from './dates.js?v=71d0789a';
+import { individual } from './calc.js?v=175703df';
+import { ME } from './base.js?v=175703df';
+import { addMonths, iso } from './dates.js?v=175703df';
 
 export const PRE = 'primer-';
 // имя, товар, цена, взнос, срок, месяцев назад, сдвиг дня, оплат, спонсор

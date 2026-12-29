@@ -1,5 +1,5 @@
 // Числа, слова и готовые тексты.
-import { CONFIG } from './config.js?v=71d0789a';
+import { CONFIG } from './config.js?v=175703df';
 
 const NB = '\u00a0';
 export const num = (x) => {
@@ -46,6 +46,7 @@ export function reason(r) {
     case 'down-bad': return { field: 'down', text: 'Взнос: целое число рублей без минуса' };
     case 'down-high': return { field: 'down', text: 'Взнос больше стоимости товара' };
     case 'months-empty': return { field: 'months', text: 'Введите срок' };
+    case 'term-bad': return { field: 'months', text: `Срок: от ${CONFIG.months.min} до ${term(long)}` };
     case 'rate-bad': return { field: 'rate', text: 'Ставка: число от 0 до 99, можно 3,5' };
     default: return { field: 'months', text: `Срок: целое число месяцев, от 1 до ${long}` };
   }

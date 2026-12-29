@@ -72,9 +72,9 @@ input[type=range]::-moz-range-thumb { width: 28px; height: 36px; border: 0; bord
 }
 @media (max-width: 899px) and (min-height: 721px) { .under { padding: 6px 0; } }
 @media (max-width: 899px) and (max-height: 720px) {
-  .form { padding-top: 8px; }
+  .form { padding-top: 6px; }
   .modes button, .under .quiet { height: 44px; min-height: 44px; }
-  .field { padding: 2px 0; }
+  .field { padding: 1px 0; gap: 1px; }
   .under { min-height: 44px; }
   #hint { font-size: 14px; }
 }
