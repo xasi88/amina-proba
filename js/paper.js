@@ -1,8 +1,9 @@
 // Окно с договором: отправить, распечатать, сохранить. Файлы готовы до нажатия: иначе телефон не даст их отправить.
-import { deed } from './deed.js?v=449a184b';
-import { drawSheets, joined } from './sheet.js?v=449a184b';
-import { pdf } from './pdf.js?v=449a184b';
-import { toast } from './dialog.js?v=449a184b';
+import { brief, deed } from './deed.js?v=c8e006bb';
+import { tel } from './deals.js?v=c8e006bb';
+import { drawSheets, joined } from './sheet.js?v=c8e006bb';
+import { pdf } from './pdf.js?v=c8e006bb';
+import { toast } from './dialog.js?v=c8e006bb';
 
 const $ = (s) => document.querySelector(s);
 const win = $('#deed'), paper = $('#paper');
@@ -23,6 +24,8 @@ export async function openDeed(d, seller) {
   paper.replaceChildren(...list.map((i) => i.cloneNode()));
   Object.assign($('#deed-png'), { href: url(png), download: `${name}.png` });
   Object.assign($('#deed-pdf'), { href: url(file), download: file.name });
+  // Номера нет: WhatsApp сам спросит, кому отправить
+  $('#deed-wa').href = `https://wa.me/${tel(d.phone)}?text=${encodeURIComponent(brief(d, seller))}`;
   $('#deed-send').hidden = !navigator.canShare?.({ files: [file] });
   win.showModal(); win.scrollTop = 0;
 }

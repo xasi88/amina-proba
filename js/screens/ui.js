@@ -1,10 +1,10 @@
 // Общее для экранов: защита текста, даты, суммы, шапка, значки, полосы.
-import { num, parse, rub } from '../text.js?v=449a184b';
+import { num, parse, rub } from '../text.js?v=c8e006bb';
 
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const NB = '\u00a0';
 const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
-const NAMES = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+export const NAMES = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
 export const day = (s) => { const [y, m, d] = s.split('-').map(Number); return `${d}${NB}${MONTHS[m - 1]}${NB}${y}`; };
 export const short = (s) => { const [, m, d] = s.split('-').map(Number); return `${d}${NB}${MONTHS[m - 1]}`; };
 export const plural = (n, one, few, many) => { const a = n % 100, b = n % 10; return a > 10 && a < 20 ? many : b === 1 ? one : b > 1 && b < 5 ? few : many; };

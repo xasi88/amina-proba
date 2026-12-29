@@ -1,8 +1,8 @@
 // Договор рассрочки: только текст и числа, без экрана, под тестами. Лист рисует sheet.js.
 // Закупку, наценку и доход сюда не писать: договор читает покупатель.
-import { dueOf } from './pays.js?v=449a184b';
-import { rub, term } from './text.js?v=449a184b';
-import { day } from './screens/ui.js?v=449a184b';
+import { dueOf } from './pays.js?v=c8e006bb';
+import { rub, term } from './text.js?v=c8e006bb';
+import { NAMES, day } from './screens/ui.js?v=c8e006bb';
 
 const ONE = ['', 'один', 'два', 'три', 'четыре', 'пять', 'шесть', 'семь', 'восемь', 'девять', 'десять', 'одиннадцать', 'двенадцать', 'тринадцать', 'четырнадцать', 'пятнадцать', 'шестнадцать', 'семнадцать', 'восемнадцать', 'девятнадцать'];
 const TEN = ['', '', 'двадцать', 'тридцать', 'сорок', 'пятьдесят', 'шестьдесят', 'семьдесят', 'восемьдесят', 'девяносто'];
@@ -49,4 +49,24 @@ export function deed(d, seller) {
       `Договор составлен в ${copies} экземплярах, по одному каждой стороне. Он действует со дня подписания до полной оплаты.`,
     ],
   };
+}
+
+// Условия текстом для WhatsApp, по образцу заказчика (Т-100). Звёздочки: жирный шрифт WhatsApp.
+// «Себестоимость» стоит в его образце: это цена товара без наценки. Паспорт в текст не идёт.
+export function brief(d, seller) {
+  const x = d.doc || {}, sum = (n) => `${String(n).replace(/\B(?=(\d{3})+$)/g, ',')}₽`;
+  const bold = (s) => `*${s.replaceAll('*', '').trim()}*`, person = (role, name, phone, addr) => [`${bold(`${role}:`)} ${name}${phone ? ` / ${phone}` : ''}`, ...(addr ? [`📍${addr}`] : [])];
+  const dues = Array.from({ length: d.months }, (_, i) => dueOf(d, i + 1).split('-').map(Number)), last = Number(d.date.slice(8));
+  // Все сроки перенесли на другое число: пишем его. Иначе число продажи
+  const same = dues.every((y) => y[2] === dues[0][2]) ? dues[0][2] : last;
+  return [
+    bold(seller.shop || 'РАССРОЧКА'), '',
+    `Дата оформления: ${d.date.split('-').reverse().join('.')}`, '',
+    ...person('Покупатель', d.name, d.phone, x.addr),
+    ...(x.gname ? person('Поручитель', x.gname, x.gphone, x.gaddr) : []), '',
+    `Товар: ${bold(d.goods)}`, `Себестоимость: ${sum(d.price)}`, `В рассрочку: ${sum(d.total)}`, `Взнос: ${sum(d.down)}`,
+    `В месяц: ${sum(d.payment)}`, `Колич. мес: ${d.months}`, `Число оплаты: ${same}`, '',
+    ...dues.map(([, m, n]) => `${n} ${NAMES[m - 1].toLowerCase()}: ${sum(d.payment)}`), '',
+    bold(`Продавец: ${seller.name}`), ...(seller.phone ? [seller.phone] : []),
+  ].join('\n');
 }

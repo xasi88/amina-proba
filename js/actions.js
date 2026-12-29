@@ -1,15 +1,15 @@
 // Действия кнопок (data-do). Меняют записи через base.change, экран перерисовывает router.
-import { ME, change, copyText, newId, parseCopy, read, restore } from './base.js?v=449a184b';
-import { iso, today, isDate } from './dates.js?v=449a184b';
-import { addPay, delPay, dueError, dueOf, editPay, moveDue, payErrors, status } from './pays.js?v=449a184b';
-import { KINDS, dropSponsor, moveErrors, sponsor } from './money.js?v=449a184b';
-import { addPrimer, dropPrimer, hasPrimer } from './primer.js?v=449a184b';
-import { sheets, workbook } from './xlsx.js?v=449a184b';
-import { tel } from './deals.js?v=449a184b';
-import { rub } from './text.js?v=449a184b';
-import { ask, toast } from './dialog.js?v=449a184b';
-import { openDeed } from './paper.js?v=449a184b';
-import { ding, prefs, setPref } from './prefs.js?v=449a184b';
+import { ME, change, copyText, newId, parseCopy, read, restore } from './base.js?v=c8e006bb';
+import { iso, today, isDate } from './dates.js?v=c8e006bb';
+import { addPay, delPay, dueError, dueOf, editPay, moveDue, payErrors, status } from './pays.js?v=c8e006bb';
+import { KINDS, dropSponsor, moveErrors, sponsor } from './money.js?v=c8e006bb';
+import { addPrimer, dropPrimer, hasPrimer } from './primer.js?v=c8e006bb';
+import { sheets, workbook } from './xlsx.js?v=c8e006bb';
+import { tel } from './deals.js?v=c8e006bb';
+import { rub } from './text.js?v=c8e006bb';
+import { ask, toast } from './dialog.js?v=c8e006bb';
+import { openDeed } from './paper.js?v=c8e006bb';
+import { ding, prefs, setPref } from './prefs.js?v=c8e006bb';
 
 const now = () => { const d = new Date(); return `${iso(d)}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 const deal = (s, id) => s.deals.find((d) => d.id === id);
@@ -105,7 +105,7 @@ export const actions = {
 async function seller(ok = 'Сохранить') {
   const x = read().seller;
   const v = await ask({ title: 'Продавец в договоре', text: 'Это увидит покупатель. Изменить можно в настройках.', ok,
-    fields: [{ id: 'name', label: 'Ваши ФИО', type: 'text', value: x?.name }, { id: 'phone', label: 'Телефон, можно пусто', type: 'tel', value: x?.phone }, { id: 'city', label: 'Город, можно пусто', type: 'text', value: x?.city }, { id: 'pass', label: 'Паспорт, можно пусто', type: 'text', value: x?.pass }],
+    fields: [{ id: 'name', label: 'Ваши ФИО', type: 'text', value: x?.name }, { id: 'phone', label: 'Телефон, можно пусто', type: 'tel', value: x?.phone }, { id: 'city', label: 'Город, можно пусто', type: 'text', value: x?.city }, { id: 'pass', label: 'Паспорт, можно пусто', type: 'text', value: x?.pass }, { id: 'shop', label: 'Магазин, для WhatsApp, можно пусто', type: 'text', value: x?.shop }],
     check: (y) => ({ ...(y.name ? {} : { name: 'Напишите имя' }), ...(y.phone && !tel(y.phone) ? { phone: 'Проверьте номер телефона' } : {}) }) });
   if (v) change((b) => { b.seller = v; });
   return !!v;

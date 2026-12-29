@@ -5,6 +5,8 @@
 #deed-list img { display: block; width: 100%; height: auto; }
 .deed-acts { position: sticky; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px 0 16px; background: var(--panel); }
 .deed-acts .btn { min-height: 52px; font-size: 16px; }
+/* Кнопок пять: последняя во всю ширину, без дыры в сетке */
+#deed-send:not([hidden]) ~ #deed-wa { grid-column: 1 / -1; }
 
 /* Лишние поля формы под одной строкой */
 .more { margin: 4px 0 14px; }

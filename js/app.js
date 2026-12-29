@@ -1,12 +1,12 @@
 // Экран калькулятора: поля, режимы, кнопки. Расчёт в calc.js.
-import { CONFIG } from './config.js?v=449a184b';
-import { standard, individual } from './calc.js?v=449a184b';
-import { num, rub, term, monthsWord, parse, reason, clientText } from './text.js?v=449a184b';
-import { cardEvents } from './card.js?v=449a184b';
-import { drags } from './drag.js?v=449a184b';
-import { load, save } from './store.js?v=449a184b';
-import { newDeal } from './router.js?v=449a184b';
-import { applyTheme } from './prefs.js?v=449a184b';
+import { CONFIG } from './config.js?v=c8e006bb';
+import { standard, individual } from './calc.js?v=c8e006bb';
+import { num, rub, term, monthsWord, parse, reason, clientText } from './text.js?v=c8e006bb';
+import { cardEvents } from './card.js?v=c8e006bb';
+import { drags } from './drag.js?v=c8e006bb';
+import { load, save } from './store.js?v=c8e006bb';
+import { newDeal } from './router.js?v=c8e006bb';
+import { applyTheme } from './prefs.js?v=c8e006bb';
 
 const $ = (s) => document.querySelector(s);
 const START = { mode: 'standard', price: '50000', down: '', months: '', own: false };
