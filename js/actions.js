@@ -1,15 +1,15 @@
 // Действия кнопок (data-do). Меняют записи через base.change, экран перерисовывает router.
-import { ME, change, copyText, newId, parseCopy, read, restore } from './base.js?v=c8e006bb';
-import { iso, today, isDate } from './dates.js?v=c8e006bb';
-import { addPay, delPay, dueError, dueOf, editPay, moveDue, payErrors, status } from './pays.js?v=c8e006bb';
-import { KINDS, dropSponsor, moveErrors, sponsor } from './money.js?v=c8e006bb';
-import { addPrimer, dropPrimer, hasPrimer } from './primer.js?v=c8e006bb';
-import { sheets, workbook } from './xlsx.js?v=c8e006bb';
-import { tel } from './deals.js?v=c8e006bb';
-import { rub } from './text.js?v=c8e006bb';
-import { ask, toast } from './dialog.js?v=c8e006bb';
-import { openDeed } from './paper.js?v=c8e006bb';
-import { ding, prefs, setPref } from './prefs.js?v=c8e006bb';
+import { ME, change, copyText, newId, parseCopy, read, restore } from './base.js?v=e11bb3d9';
+import { iso, today, isDate } from './dates.js?v=e11bb3d9';
+import { addPay, delPay, dueError, dueOf, editPay, moveDue, payErrors, status } from './pays.js?v=e11bb3d9';
+import { KINDS, dropSponsor, moveErrors, sponsor } from './money.js?v=e11bb3d9';
+import { addPrimer, dropPrimer, hasPrimer } from './primer.js?v=e11bb3d9';
+import { sheets, workbook } from './xlsx.js?v=e11bb3d9';
+import { tel } from './deals.js?v=e11bb3d9';
+import { rub } from './text.js?v=e11bb3d9';
+import { ask, toast } from './dialog.js?v=e11bb3d9';
+import { openDeed } from './paper.js?v=e11bb3d9';
+import { ding, prefs, setPref } from './prefs.js?v=e11bb3d9';
 
 const now = () => { const d = new Date(); return `${iso(d)}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 const deal = (s, id) => s.deals.find((d) => d.id === id);

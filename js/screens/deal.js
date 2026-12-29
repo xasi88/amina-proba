@@ -1,10 +1,10 @@
 // Карточка рассрочки, экран одного месяца, история правок.
-import { rub, term } from '../text.js?v=c8e006bb';
-import { tel } from '../deals.js?v=c8e006bb';
-import { addMonths } from '../dates.js?v=c8e006bb';
-import { logOf, status } from '../pays.js?v=c8e006bb';
-import { income } from '../money.js?v=c8e006bb';
-import { day, days, esc, head, line, money, next, progress, short } from './ui.js?v=c8e006bb';
+import { rub, term, waLink } from '../text.js?v=e11bb3d9';
+import { tel } from '../deals.js?v=e11bb3d9';
+import { addMonths } from '../dates.js?v=e11bb3d9';
+import { logOf, status } from '../pays.js?v=e11bb3d9';
+import { income } from '../money.js?v=e11bb3d9';
+import { day, days, esc, head, line, money, next, progress, short } from './ui.js?v=e11bb3d9';
 
 const WHAT = { add: 'Оплата записана', edit: 'Оплата изменена', del: 'Оплата удалена', due: 'Срок перенесён', note: 'Комментарий', terms: 'Условия изменены' };
 const say = (x) => (x.price !== undefined ? `цена ${rub(x.price)}, взнос ${rub(x.down)}, ${term(x.months)} по ${rub(x.payment)}, всего ${rub(x.total)}, дата ${day(x.date)}` : x.sum === undefined ? day(x.date) : `${rub(x.sum)}, ${day(x.date)}`);
@@ -13,7 +13,7 @@ const WORD = { paid: 'Оплачен', short: 'Внёс не всё, остал�
 
 const remind = (d, s) => {
   const late = s.kind === 'late', sum = late ? s.lateSum : s.open.left;
-  return `https://wa.me/${tel(d.phone)}?text=${encodeURIComponent(`Здравствуйте, ${d.name}. Напоминаю о платеже за «${d.goods}»: ${rub(sum)}, срок ${late ? 'был ' : ''}${day(s.open.due)}.`.replaceAll('\u00a0', ' '))}`;
+  return waLink(tel(d.phone), `Здравствуйте, ${d.name}. Напоминаю о платеже за «${d.goods}»: ${rub(sum)}, срок ${late ? 'был ' : ''}${day(s.open.due)}.`.replaceAll('\u00a0', ' '));
 };
 
 export function dealScreen(s, d, today) {
@@ -23,7 +23,7 @@ export function dealScreen(s, d, today) {
         <p>${x.kind === 'done' ? 'Выплатил всё' : x.kind === 'late' ? `Осталось. Просрочил ${days(x.lateDays)}, ${rub(x.lateSum)}` : `Осталось. Ждём ${rub(o.left)}, ${short(o.due)}`}</p></section>
       ${progress(x.got, d.total, `Внёс ${rub(x.got)} из ${rub(d.total)}`)}
       ${o ? `<button class="btn main wide" type="button" data-do="pay" data-id="${d.id}">Оплатил</button>` : ''}
-      ${d.phone ? `<div class="pair"><a class="btn" href="tel:+${tel(d.phone)}">Позвонить</a>${o ? `<a class="btn" href="${esc(remind(d, x))}" target="_blank" rel="noopener">Напомнить</a>` : `<a class="btn" href="https://wa.me/${tel(d.phone)}" target="_blank" rel="noopener">WhatsApp</a>`}</div>` : ''}
+      ${d.phone ? `<div class="pair"><a class="btn" href="tel:+${tel(d.phone)}">Позвонить</a>${o ? `<a class="btn" href="${esc(remind(d, x))}" target="_blank" rel="noopener">Напомнить</a>` : `<a class="btn" href="${waLink(tel(d.phone))}" target="_blank" rel="noopener">WhatsApp</a>`}</div>` : ''}
       <button class="btn wide" type="button" data-do="deed" data-id="${d.id}">Договор</button>
       <h2>Условия</h2>
       <dl class="facts">${line('Платёж', `${rub(d.payment)}, ${term(d.months)}`)}${line('Дата продажи', day(d.date))}${d.phone ? line('Телефон', esc(d.phone)) : ''}${d.doc?.gname ? line('Поручитель', esc(d.doc.gname)) : ''}${d.doc?.gphone ? line('Его телефон', `<a href="tel:+${tel(d.doc.gphone)}">${esc(d.doc.gphone)}</a>`) : ''}${money('Стоимость товара', d.price)}${money('Первый взнос', d.down)}${money('Всего', d.total)}${money('Доход', income(d))}</dl>

@@ -1,5 +1,5 @@
 // Числа, слова и готовые тексты.
-import { CONFIG } from './config.js?v=c8e006bb';
+import { CONFIG } from './config.js?v=e11bb3d9';
 
 const NB = '\u00a0';
 export const num = (x) => {
@@ -40,6 +40,10 @@ export function reason(r) {
     default: return { field: 'months', text: `Срок: целое число месяцев, от 1 до ${long}` };
   }
 }
+
+// Ссылка в WhatsApp с готовым текстом. Не wa.me: он портит значки вроде 📍, приходит «\uFFFD» (проверено 2026-12-29).
+// phone: только цифры. Пусто: WhatsApp сам спросит, кому отправить
+export const waLink = (phone, text = '') => `https://api.whatsapp.com/send?${[phone && `phone=${phone}`, text && `text=${encodeURIComponent(text)}`].filter(Boolean).join('&')}`;
 
 export const clientText = (r) => [
   '🧾 РАСЧЁТ РАССРОЧКИ', '',
