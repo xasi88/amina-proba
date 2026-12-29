@@ -1,8 +1,8 @@
 // Договор рассрочки: только текст и числа, без экрана, под тестами. Лист рисует sheet.js.
 // Закупку, наценку и доход сюда не писать: договор читает покупатель.
-import { dueOf } from './pays.js?v=e11bb3d9';
-import { rub, term } from './text.js?v=e11bb3d9';
-import { NAMES, day } from './screens/ui.js?v=e11bb3d9';
+import { dueOf } from './pays.js?v=e2fb058b';
+import { rub, term } from './text.js?v=e2fb058b';
+import { NAMES, day } from './screens/ui.js?v=e2fb058b';
 
 const ONE = ['', 'один', 'два', 'три', 'четыре', 'пять', 'шесть', 'семь', 'восемь', 'девять', 'десять', 'одиннадцать', 'двенадцать', 'тринадцать', 'четырнадцать', 'пятнадцать', 'шестнадцать', 'семнадцать', 'восемнадцать', 'девятнадцать'];
 const TEN = ['', '', 'двадцать', 'тридцать', 'сорок', 'пятьдесят', 'шестьдесят', 'семьдесят', 'восемьдесят', 'девяносто'];
@@ -60,7 +60,7 @@ export function brief(d, seller) {
   // Все сроки перенесли на другое число: пишем его. Иначе число продажи
   const same = dues.every((y) => y[2] === dues[0][2]) ? dues[0][2] : last;
   return [
-    bold(seller.shop || 'РАССРОЧКА'), '',
+    ...(seller.shop ? [bold(seller.shop)] : []), bold('РАССРОЧКА АМИНА'), '',
     `Дата оформления: ${d.date.split('-').reverse().join('.')}`, '',
     ...person('Покупатель', d.name, d.phone, x.addr),
     ...(x.gname ? person('Поручитель', x.gname, x.gphone, x.gaddr) : []), '',
