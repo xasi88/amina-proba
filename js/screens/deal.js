@@ -1,10 +1,10 @@
 // Карточка рассрочки, экран одного месяца, история правок.
-import { rub, term } from '../text.js?v=44fa28e3';
-import { tel } from '../deals.js?v=44fa28e3';
-import { addMonths } from '../dates.js?v=44fa28e3';
-import { logOf, status } from '../pays.js?v=44fa28e3';
-import { income } from '../money.js?v=44fa28e3';
-import { day, days, esc, head, line, money, next, progress, short } from './ui.js?v=44fa28e3';
+import { rub, term } from '../text.js?v=449a184b';
+import { tel } from '../deals.js?v=449a184b';
+import { addMonths } from '../dates.js?v=449a184b';
+import { logOf, status } from '../pays.js?v=449a184b';
+import { income } from '../money.js?v=449a184b';
+import { day, days, esc, head, line, money, next, progress, short } from './ui.js?v=449a184b';
 
 const WHAT = { add: 'Оплата записана', edit: 'Оплата изменена', del: 'Оплата удалена', due: 'Срок перенесён', note: 'Комментарий', terms: 'Условия изменены' };
 const say = (x) => (x.price !== undefined ? `цена ${rub(x.price)}, взнос ${rub(x.down)}, ${term(x.months)} по ${rub(x.payment)}, всего ${rub(x.total)}, дата ${day(x.date)}` : x.sum === undefined ? day(x.date) : `${rub(x.sum)}, ${day(x.date)}`);
@@ -24,8 +24,9 @@ export function dealScreen(s, d, today) {
       ${progress(x.got, d.total, `Внёс ${rub(x.got)} из ${rub(d.total)}`)}
       ${o ? `<button class="btn main wide" type="button" data-do="pay" data-id="${d.id}">Оплатил</button>` : ''}
       ${d.phone ? `<div class="pair"><a class="btn" href="tel:+${tel(d.phone)}">Позвонить</a>${o ? `<a class="btn" href="${esc(remind(d, x))}" target="_blank" rel="noopener">Напомнить</a>` : `<a class="btn" href="https://wa.me/${tel(d.phone)}" target="_blank" rel="noopener">WhatsApp</a>`}</div>` : ''}
+      <button class="btn wide" type="button" data-do="deed" data-id="${d.id}">Договор</button>
       <h2>Условия</h2>
-      <dl class="facts">${line('Платёж', `${rub(d.payment)}, ${term(d.months)}`)}${line('Дата продажи', day(d.date))}${d.phone ? line('Телефон', esc(d.phone)) : ''}${money('Стоимость товара', d.price)}${money('Первый взнос', d.down)}${money('Всего', d.total)}${money('Доход', income(d))}</dl>
+      <dl class="facts">${line('Платёж', `${rub(d.payment)}, ${term(d.months)}`)}${line('Дата продажи', day(d.date))}${d.phone ? line('Телефон', esc(d.phone)) : ''}${d.doc?.gname ? line('Поручитель', esc(d.doc.gname)) : ''}${d.doc?.gphone ? line('Его телефон', `<a href="tel:+${tel(d.doc.gphone)}">${esc(d.doc.gphone)}</a>`) : ''}${money('Стоимость товара', d.price)}${money('Первый взнос', d.down)}${money('Всего', d.total)}${money('Доход', income(d))}</dl>
       <a class="go" href="#/s/${who.id}"><span>На чьи деньги<b>${esc(who.name)}</b></span>${next}</a>
     </div><div>
       <h2>Платежи</h2>

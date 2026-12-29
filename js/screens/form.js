@@ -1,21 +1,26 @@
 // Новая рассрочка и правка: данные клиента, товар, условия. Платёж считается сразу.
-import { rub, term } from '../text.js?v=44fa28e3';
-import { errors, terms } from '../deals.js?v=44fa28e3';
-import { today } from '../dates.js?v=44fa28e3';
-import { ME } from '../base.js?v=44fa28e3';
-import { sponsor } from '../money.js?v=44fa28e3';
-import { esc, grouped, head, pretty } from './ui.js?v=44fa28e3';
+import { rub, term } from '../text.js?v=449a184b';
+import { errors, terms } from '../deals.js?v=449a184b';
+import { today } from '../dates.js?v=449a184b';
+import { DOC, ME } from '../base.js?v=449a184b';
+import { sponsor } from '../money.js?v=449a184b';
+import { esc, grouped, head, pretty } from './ui.js?v=449a184b';
 
 const FIELDS = [
-  ['name', 'Имя клиента', 'autocomplete="off" autocapitalize="words" maxlength="80"'],
+  ['name', 'ФИО клиента', 'autocomplete="off" autocapitalize="words" maxlength="80"'],
   ['phone', 'Телефон, можно позже', 'type="tel" inputmode="tel" autocomplete="off" maxlength="24"'],
   ['goods', 'Товар', 'autocomplete="off" maxlength="120"'],
   ['date', 'Дата продажи', 'type="date" min="2000-01-01" max="2099-12-31"'],
 ];
+const HELPER = [
+  ['gname', 'ФИО поручителя', 'autocomplete="off" autocapitalize="words" maxlength="80"'],
+  ['gphone', 'Телефон поручителя', 'type="tel" inputmode="tel" autocomplete="off" maxlength="24"'],
+];
+const PAPERS = [['pass', 'Паспорт клиента'], ['addr', 'Адрес клиента'], ['gpass', 'Паспорт поручителя'], ['gaddr', 'Адрес поручителя']].map((x) => [...x, 'autocomplete="off" maxlength="160"']);
 const TERMS = [['price', 'Стоимость товара, ₽', 16], ['down', 'Первый взнос, ₽', 16], ['months', 'Срок, месяцев', 6]];
 
-export const blank = () => ({ name: '', phone: '', goods: '', date: today(), price: '', down: '', months: '', sponsor: ME });
-export const fromDeal = (d) => Object.fromEntries(Object.keys(blank()).map((k) => [k, String(d[k])]));
+export const blank = () => ({ name: '', phone: '', goods: '', date: today(), price: '', down: '', months: '', sponsor: ME, ...Object.fromEntries(DOC.map((k) => [k, ''])) });
+export const fromDeal = (d) => Object.fromEntries(Object.keys(blank()).map((k) => [k, String((DOC.includes(k) ? d.doc?.[k] : d[k]) ?? '')]));
 
 const field = (f, id, label, attrs) => `<div class="put" data-put="${id}"><label for="f-${id}">${label}</label><input id="f-${id}" name="${id}" ${attrs} value="${esc(f[id])}" aria-describedby="e-${id}"><p class="why" id="e-${id}" role="alert" hidden></p></div>`;
 
@@ -37,6 +42,8 @@ export function formScreen(s, f, old = null) {
   return `${head(old ? 'Изменить рассрочку' : 'Новая рассрочка', old ? `#/r/${old.id}` : '#/')}
     <form id="form" class="two" novalidate><div>
       <h2>Клиент и товар</h2>${FIELDS.map((x) => field(f, ...x)).join('')}${chooser(s, f, old)}
+      <h2>Поручитель, если есть</h2>${HELPER.map((x) => field(f, ...x)).join('')}
+      <details class="more"${PAPERS.some(([k]) => f[k]) ? ' open' : ''}><summary>Паспорт и адрес для договора</summary>${PAPERS.map((x) => field(f, ...x)).join('')}</details>
     </div><div>
       <h2>Условия</h2>${TERMS.map(([id, label, n]) => field({ [id]: pretty(f[id]) }, id, label, `inputmode="numeric" autocomplete="off" maxlength="${n}"`)).join('')}
       <section class="tag flat" id="f-tag" aria-live="polite">${price(f, old)}</section>
@@ -62,7 +69,7 @@ function why(id, text) {
 }
 // Показать все ошибки, встать на первую. true: можно сохранять
 export function check(f, old) {
-  const e = errors(f, old), ids = [...FIELDS, ...TERMS].map(([id]) => id);
+  const e = errors(f, old), ids = [...FIELDS, ...HELPER, ...TERMS].map(([id]) => id);
   for (const id of ids) why(id, e[id] || '');
   const first = ids.find((id) => e[id]);
   if (first) document.querySelector(`#f-${first}`).focus();

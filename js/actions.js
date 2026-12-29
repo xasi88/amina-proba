@@ -1,14 +1,15 @@
 // Действия кнопок (data-do). Меняют записи через base.change, экран перерисовывает router.
-import { ME, change, copyText, newId, parseCopy, read, restore } from './base.js?v=44fa28e3';
-import { iso, today, isDate } from './dates.js?v=44fa28e3';
-import { addPay, delPay, dueError, dueOf, editPay, moveDue, payErrors, status } from './pays.js?v=44fa28e3';
-import { KINDS, moveErrors, sponsor } from './money.js?v=44fa28e3';
-import { addPrimer, dropPrimer, hasPrimer } from './primer.js?v=44fa28e3';
-import { sheets, workbook } from './xlsx.js?v=44fa28e3';
-import { tel } from './deals.js?v=44fa28e3';
-import { rub } from './text.js?v=44fa28e3';
-import { ask, toast } from './dialog.js?v=44fa28e3';
-import { ding, prefs, setPref } from './prefs.js?v=44fa28e3';
+import { ME, change, copyText, newId, parseCopy, read, restore } from './base.js?v=449a184b';
+import { iso, today, isDate } from './dates.js?v=449a184b';
+import { addPay, delPay, dueError, dueOf, editPay, moveDue, payErrors, status } from './pays.js?v=449a184b';
+import { KINDS, dropSponsor, moveErrors, sponsor } from './money.js?v=449a184b';
+import { addPrimer, dropPrimer, hasPrimer } from './primer.js?v=449a184b';
+import { sheets, workbook } from './xlsx.js?v=449a184b';
+import { tel } from './deals.js?v=449a184b';
+import { rub } from './text.js?v=449a184b';
+import { ask, toast } from './dialog.js?v=449a184b';
+import { openDeed } from './paper.js?v=449a184b';
+import { ding, prefs, setPref } from './prefs.js?v=449a184b';
 
 const now = () => { const d = new Date(); return `${iso(d)}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 const deal = (s, id) => s.deals.find((d) => d.id === id);
@@ -55,13 +56,20 @@ export const actions = {
     change((b) => { b.deals = b.deals.filter((x) => x.id !== id); });
     return '#/rassrochki';
   },
+  // Имя продавца спрашиваем один раз, перед первым договором
+  async deed({ id }) {
+    if (!read().seller && !(await seller('Показать договор'))) return;
+    const s = read();
+    try { await openDeed(deal(s, id), s.seller); } catch { toast('Договор не собрался. Попробуйте ещё раз'); }
+  },
+  async seller() { if (await seller()) toast('Сохранено'); },
   'fund-new': () => fund(null),
   'fund-edit': ({ id }) => fund(id),
   async 'fund-drop'({ id }) {
-    const s = read(), who = s.sponsors.find((x) => x.id === id), used = [...s.deals, ...s.moves].some((x) => x.sponsor === id);
-    if (used) { await ask({ title: 'Удалить нельзя', text: `У спонсора «${who.name}» есть рассрочки или движения денег. Без них касса не сойдётся.`, ok: 'Понятно', no: 'Закрыть' }); return; }
-    if (!(await ask({ title: 'Удалить спонсора?', text: `${who.name}. Рассрочек и денег у него нет.`, ok: 'Удалить', no: 'Оставить', danger: true }))) return;
-    change((b) => { b.sponsors = b.sponsors.filter((x) => x.id !== id); });
+    const s = read(), who = s.sponsors.find((x) => x.id === id), mine = (list) => list.filter((x) => x.sponsor === id).length, deals = mine(s.deals), moves = mine(s.moves);
+    const text = [`${who.name}.`, deals && `Его рассрочек: ${deals}. Они останутся и перейдут в «Мои деньги».`, moves && `Записей о его деньгах: ${moves}. Они удалятся, касса изменится.`, !deals && !moves && 'Рассрочек и денег у него нет.', 'Вернуть спонсора будет нельзя.'].filter(Boolean).join(' ');
+    if (!(await ask({ title: 'Удалить спонсора?', text, ok: 'Удалить', no: 'Оставить', danger: true }))) return;
+    change((b) => dropSponsor(b, id));
     return '#/sponsory';
   },
   async move({ kind, id }) {
@@ -93,6 +101,15 @@ export const actions = {
     change(dropPrimer);
   },
 };
+
+async function seller(ok = 'Сохранить') {
+  const x = read().seller;
+  const v = await ask({ title: 'Продавец в договоре', text: 'Это увидит покупатель. Изменить можно в настройках.', ok,
+    fields: [{ id: 'name', label: 'Ваши ФИО', type: 'text', value: x?.name }, { id: 'phone', label: 'Телефон, можно пусто', type: 'tel', value: x?.phone }, { id: 'city', label: 'Город, можно пусто', type: 'text', value: x?.city }, { id: 'pass', label: 'Паспорт, можно пусто', type: 'text', value: x?.pass }],
+    check: (y) => ({ ...(y.name ? {} : { name: 'Напишите имя' }), ...(y.phone && !tel(y.phone) ? { phone: 'Проверьте номер телефона' } : {}) }) });
+  if (v) change((b) => { b.seller = v; });
+  return !!v;
+}
 
 async function fund(id) {
   const s = read(), x = s.sponsors.find((y) => y.id === id);
@@ -126,5 +143,5 @@ export async function openCopy(file) {
   if (!s) { await ask({ title: 'Копия не открылась', text: 'Это не копия «Амины» или файл повреждён. Записи на устройстве не изменились.', ok: 'Понятно', no: 'Закрыть' }); return; }
   const was = read();
   if (!(await ask({ title: 'Заменить записи?', text: `В копии рассрочек: ${s.deals.length}, спонсоров: ${s.sponsors.length - 1}. Сейчас на устройстве рассрочек: ${was.deals.length}. Они заменятся, вернуть будет нельзя.`, ok: 'Заменить', no: 'Оставить', danger: true }))) return;
-  restore(s); toast('Копия открыта');
+  restore({ ...(was.seller ? { seller: was.seller } : {}), ...s }); toast('Копия открыта');
 }

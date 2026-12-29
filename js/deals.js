@@ -1,10 +1,10 @@
 // Рассрочка: проверка формы, условия, правка, поиск. Оплаты в pays.js, память в base.js.
 // Условия хранятся готовыми: сменятся ставки калькулятора, старые рассрочки останутся как были.
-import { individual } from './calc.js?v=44fa28e3';
-import { isDate } from './dates.js?v=44fa28e3';
-import { ME, newId } from './base.js?v=44fa28e3';
-import { paidSum } from './pays.js?v=44fa28e3';
-import { parse, reason } from './text.js?v=44fa28e3';
+import { individual } from './calc.js?v=449a184b';
+import { isDate } from './dates.js?v=449a184b';
+import { DOC, ME, newId } from './base.js?v=449a184b';
+import { paidSum } from './pays.js?v=449a184b';
+import { parse, reason } from './text.js?v=449a184b';
 
 const TERMS = ['price', 'down', 'months'];
 
@@ -29,6 +29,8 @@ export function errors(f, old = null) {
   if (!f.name.trim()) e.name = 'Напишите имя';
   if (!f.goods.trim()) e.goods = 'Напишите товар';
   if (f.phone.trim() && !tel(f.phone)) e.phone = 'Проверьте номер телефона';
+  if (f.gphone.trim() && !tel(f.gphone)) e.gphone = 'Проверьте номер телефона';
+  if (!f.gname.trim() && ['gphone', 'gpass', 'gaddr'].some((k) => f[k].trim())) e.gname = 'Напишите имя поручителя';
   if (!isDate(f.date)) e.date = 'Поставьте дату';
   else if (old?.pays.some((p) => p.date < f.date)) e.date = 'Есть оплата раньше этой даты';
   const t = terms(f, old);
@@ -46,6 +48,7 @@ export function tel(raw) {
 
 export function build(f, old = null, at = new Date().toISOString()) {
   const next = { id: old?.id || newId(), made: old?.made || at, name: f.name.trim(), phone: f.phone.trim(), goods: f.goods.trim(), date: f.date, sponsor: f.sponsor || ME };
+  if (DOC.some((k) => f[k].trim())) next.doc = Object.fromEntries(DOC.map((k) => [k, f[k].trim()]));
   const { ok, ...t } = terms(f, old);
   Object.assign(next, t, { pays: old?.pays || [], dues: old?.dues || {}, log: old?.log || [] });
   const all = (d) => ({ ...pick(d), date: d.date });

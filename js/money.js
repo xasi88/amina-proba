@@ -1,7 +1,7 @@
 // Касса, спонсоры, итоги. Без экрана, проверяют тесты. Деньги: целые рубли.
-import { addMonths } from './dates.js?v=44fa28e3';
-import { ME } from './base.js?v=44fa28e3';
-import { status } from './pays.js?v=44fa28e3';
+import { addMonths } from './dates.js?v=449a184b';
+import { ME } from './base.js?v=449a184b';
+import { status } from './pays.js?v=449a184b';
 
 export const KINDS = {
   invest: { sign: 1, name: 'Вложил' },
@@ -64,6 +64,14 @@ const span = (day, from, n, fn) => Array.from({ length: n }, (_, i) => { const m
 export const ahead = (deals, day, n = 6) => { const rows = deals.flatMap((d) => status(d, day).rows).filter((r) => r.left && r.state !== 'late'); return span(day, 0, n, (m) => sum(rows.filter((r) => r.due.slice(0, 7) === m), (r) => r.left)); };
 // Сколько пришло: взносы и оплаты
 export const behind = (deals, day, n = 6) => { const got = deals.flatMap((d) => [{ date: d.date, sum: d.down }, ...d.pays]); return span(day, 1 - n, n, (m) => sum(got.filter((x) => x.date.slice(0, 7) === m), (x) => x.sum)); };
+
+// Спонсора нет: его рассрочки становятся моими, записи о его деньгах уходят
+export function dropSponsor(s, id) {
+  if (id === ME) throw new Error('Свою карточку не удаляем');
+  for (const d of s.deals) if (d.sponsor === id) d.sponsor = ME;
+  s.moves = s.moves.filter((m) => m.sponsor !== id);
+  s.sponsors = s.sponsors.filter((x) => x.id !== id);
+}
 
 export function moveErrors(s, v, kind, day) {
   const e = {};

@@ -1,8 +1,8 @@
 // Настройки и «Что нового».
-import { prefs } from '../prefs.js?v=44fa28e3';
-import { VERSIONS } from '../version.js?v=44fa28e3';
-import { hasPrimer } from '../primer.js?v=44fa28e3';
-import { day, esc, head, next } from './ui.js?v=44fa28e3';
+import { prefs } from '../prefs.js?v=449a184b';
+import { VERSIONS } from '../version.js?v=449a184b';
+import { hasPrimer } from '../primer.js?v=449a184b';
+import { day, esc, head, next } from './ui.js?v=449a184b';
 
 const THEMES = [['', 'Как в системе'], ['light', 'Светлая'], ['dark', 'Тёмная']];
 const act = (id, name, text) => `<li><button type="button" data-do="${id}"><span>${name}<em>${text}</em></span>${next}</button></li>`;
@@ -13,6 +13,8 @@ export function settingsScreen(s) {
       <h2>Вид и звук</h2>
       <div class="set"><p id="th">Тема</p><div class="chips three" role="radiogroup" aria-labelledby="th">${THEMES.map(([v, name]) => `<button type="button" role="radio" data-do="theme" data-v="${v}" aria-checked="${p.theme === v}">${name}</button>`).join('')}</div></div>
       <button class="set switch" type="button" role="switch" data-do="sound" aria-checked="${p.sound}"><span>Звук<em>Когда приняли оплату</em></span><i></i></button>
+      <h2>Договор</h2>
+      <ul class="graph">${act('seller', 'Продавец в договоре', s.seller ? esc(s.seller.name) : 'Ваше имя, телефон и город')}</ul>
       <h2>Вход</h2>
       <div class="set"><p>Режим админа</p><p class="sub">Вход для хозяина и помощника появится вместе с общей базой. Помощник не увидит доход и спонсоров.</p></div>
     </div><div>

@@ -1,0 +1,27 @@
+/* Окно с договором и печать. Цвета только из tokens.css */
+#deed { width: min(720px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0 16px; border: 0; border-radius: var(--r); background: var(--panel); color: var(--text); }
+#deed::backdrop { background: var(--veil); }
+#deed-list { display: grid; gap: 8px; padding: 8px; background: var(--page); }
+#deed-list img { display: block; width: 100%; height: auto; }
+.deed-acts { position: sticky; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px 0 16px; background: var(--panel); }
+.deed-acts .btn { min-height: 52px; font-size: 16px; }
+
+/* Лишние поля формы под одной строкой */
+.more { margin: 4px 0 14px; }
+.more summary { display: flex; align-items: center; min-height: 52px; padding: 0 16px; background: var(--panel); border-radius: var(--r); font-weight: 600; cursor: pointer; }
+.more summary::before { content: '+'; width: 24px; font: 600 24px/1 var(--num-font); }
+.more[open] summary::before { content: '\2212'; }
+.more .put { margin-top: 14px; }
+
+.facts dd a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; }
+
+#paper { display: none; }
+@page { size: A4; margin: 0; }
+@media print {
+  .paper body { padding: 0; margin: 0; background: none; }
+  .paper body > * { display: none !important; }
+  .paper body > #paper { display: block !important; }
+  /* Чуть меньше листа: ровно 297 мм даёт лишний пустой лист */
+  .paper #paper img { display: block; width: 210mm; height: 296.8mm; break-inside: avoid; }
+  .paper #paper img + img { break-before: page; }
+}

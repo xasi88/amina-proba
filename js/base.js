@@ -1,5 +1,5 @@
 // Память устройства: рассрочки, спонсоры, движения денег. При переходе на общую базу менять только этот файл.
-import { isDate } from './dates.js?v=44fa28e3';
+import { isDate } from './dates.js?v=449a184b';
 
 // Хранилище общее у живого сайта и пробы (один адрес github.io), поэтому у пробы ключи свои
 const TAIL = globalThis.location?.pathname.startsWith('/amina-proba/') ? '-proba' : '';
@@ -18,13 +18,15 @@ const sizes = (x) => ['price', 'down', 'months', 'payment', 'total'].every((k) =
 const goodLog = (x) => typeof x.at === 'string' && isDate(x.at.slice(0, 10)) && typeof x.what === 'string'
   && [x.was, x.now].every((s) => s === undefined || (s && typeof s === 'object' && (s.date === undefined || isDate(s.date)) && (s.sum === undefined || num(s.sum)) && (s.price === undefined || sizes(s))))
   && (x.note === undefined || typeof x.note === 'string');
-const goodDeal = (d) => ID.test(d.id) && text(d, ['name', 'phone', 'goods', 'made', 'sponsor']) && isDate(d.date) && sizes(d) && d.months > 0 && d.months <= 60
+export const DOC = ['pass', 'addr', 'gname', 'gphone', 'gpass', 'gaddr']; // для договора: паспорт и адрес клиента, поручитель
+export const SELLER = ['name', 'phone', 'city', 'pass'];
+const goodDeal = (d) => ID.test(d.id) && text(d, ['name', 'phone', 'goods', 'made', 'sponsor']) && (d.doc === undefined || (d.doc && text(d.doc, DOC))) && isDate(d.date) && sizes(d) && d.months > 0 && d.months <= 60
   && d.total === d.down + d.payment * d.months && d.total > 0 && all(d.pays, goodPay) && Array.isArray(d.log) && d.log.every((x) => x && goodLog(x))
   && d.dues && typeof d.dues === 'object' && Object.entries(d.dues).every(([n, x]) => n >= 1 && n <= d.months && isDate(x));
 const goodSponsor = (s) => ID.test(s.id) && text(s, ['name', 'phone', 'start']) && num(s.share) && s.share <= 100 && (s.id === ME || isDate(s.start));
 const goodMove = (m) => ID.test(m.id) && ['invest', 'payout', 'back', 'out'].includes(m.kind) && num(m.sum) && m.sum > 0 && isDate(m.date) && text(m, ['note', 'sponsor']);
 export function good(s) {
-  if (!s || s.v !== 1 || !all(s.deals, goodDeal) || !all(s.sponsors, goodSponsor) || !all(s.moves, goodMove)) return false;
+  if (!s || s.v !== 1 || !all(s.deals, goodDeal) || !all(s.sponsors, goodSponsor) || !all(s.moves, goodMove) || (s.seller !== undefined && !(s.seller && text(s.seller, SELLER)))) return false;
   const ids = new Set(s.sponsors.map((x) => x.id));
   return ids.has(ME) && [...s.deals, ...s.moves].every((x) => ids.has(x.sponsor));
 }
