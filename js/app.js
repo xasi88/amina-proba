@@ -1,12 +1,12 @@
 // Экран калькулятора: поля, кнопки. Расчёт в calc.js.
-import { CONFIG } from './config.js?v=878e52b9';
-import { calculate, downOf } from './calc.js?v=878e52b9';
-import { num, rub, term, monthsWord, parse, parseRate, percent, rateText, reason, clientText, waLink } from './text.js?v=878e52b9';
-import { cardEvents } from './card.js?v=878e52b9';
-import { drags } from './drag.js?v=878e52b9';
-import { load, save } from './store.js?v=878e52b9';
-import { newDeal } from './router.js?v=878e52b9';
-import { applyTheme } from './prefs.js?v=878e52b9';
+import { CONFIG } from './config.js?v=f26f3f01';
+import { adviceMonths, calculate, downOf } from './calc.js?v=f26f3f01';
+import { num, rub, term, monthsWord, parse, parseRate, percent, rateText, reason, clientText, waLink } from './text.js?v=f26f3f01';
+import { cardEvents } from './card.js?v=f26f3f01';
+import { drags } from './drag.js?v=f26f3f01';
+import { load, save } from './store.js?v=f26f3f01';
+import { newDeal } from './router.js?v=f26f3f01';
+import { applyTheme } from './prefs.js?v=f26f3f01';
 
 const $ = (s) => document.querySelector(s);
 const start = (price) => ({ price, down: String(downOf(parse(price) || 0)), months: String(CONFIG.months.start), rate: rateText(CONFIG.rate) });
@@ -88,6 +88,7 @@ function drawFields(r, why) {
   }
   $('[data-field=months] .box i').textContent = val('months') > 0 ? monthsWord(val('months')) : 'мес';
   drawQuick(r);
+  drawAdvice();
   drawRate(why);
 }
 
@@ -99,6 +100,15 @@ function drawQuick(r) {
     b.setAttribute('aria-pressed', m === val('months'));
     b.lastElementChild.textContent = x.ok ? rub(x.payment) : '';
   }
+}
+
+// Совет по сроку (Т-116): сам срок не меняет, ставит его только нажатие
+function drawAdvice() {
+  const b = $('#advice'), p = val('price'), d = val('down'), m = adviceMonths(p - d);
+  const x = m && calculate(p, d, m, parseRate(s.rate) ?? CONFIG.rate), on = Boolean(x?.ok) && m !== val('months');
+  b.hidden = !on;
+  b.dataset.advice = on ? m : '';
+  if (on) b.innerHTML = `<u>Совет: ${m}&nbsp;мес</u><b>${rub(x.payment)}</b>`;
 }
 
 // Процент под клиента (Т-112). Обычный стоит сам
@@ -159,6 +169,7 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.pct) set('down', downOf(val('price'), Number(b.dataset.pct)));
+  if (b.dataset.advice) set('months', b.dataset.advice);
   if (b.dataset.term) set('months', b.dataset.term);
   if (b.dataset.step) {
     const f = b.dataset.step, d = Number(b.dataset.dir), v = val(f) || 0, step = stepOf(f, d < 0 ? -1 : 0);

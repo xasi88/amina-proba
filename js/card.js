@@ -1,6 +1,6 @@
 // Картинка с расчётом для покупателя: 1080 на 1350, всегда светлая. Цвета из css/tokens.css.
-import { schedule } from './calc.js?v=878e52b9';
-import { rub, num, term, paysWord } from './text.js?v=878e52b9';
+import { schedule } from './calc.js?v=f26f3f01';
+import { rub, num, term, paysWord } from './text.js?v=f26f3f01';
 
 const W = 1080, H = 1350, X = 72, R = W - X;
 const TEXT = 'Golos, system-ui, sans-serif', NUM = 'Oswald, "Arial Narrow", sans-serif';

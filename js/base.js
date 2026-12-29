@@ -1,5 +1,5 @@
 // Память устройства: рассрочки, спонсоры, движения денег. При переходе на общую базу менять только этот файл.
-import { isDate } from './dates.js?v=878e52b9';
+import { isDate } from './dates.js?v=f26f3f01';
 
 // Хранилище общее у живого сайта и пробы (один адрес github.io), поэтому у пробы ключи свои
 const TAIL = globalThis.location?.pathname.startsWith('/amina-proba/') ? '-proba' : '';

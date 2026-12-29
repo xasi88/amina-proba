@@ -1,6 +1,6 @@
 // Лист договора А4 на canvas, 200 точек на дюйм. Размеры в миллиметрах. Цвета из css/tokens.css, всегда светлые.
 // Блок получает перо p и высоту y, отдаёт новую высоту. p.on = false: только измерить.
-import { rub } from './text.js?v=878e52b9';
+import { rub } from './text.js?v=f26f3f01';
 
 const DPI = 200, MM = DPI / 25.4, W = 210, H = 297, L = 16, R = 194, END = 283;
 const TEXT = 'Golos, system-ui, sans-serif', NUM = 'Oswald, "Arial Narrow", sans-serif';

@@ -1,6 +1,6 @@
 // Математика калькулятора: без экрана. Проверяют тесты в tests/.
 // Деньги: целые рубли. Дроби считаются целыми числами BigInt, поэтому округление не ошибается.
-import { CONFIG } from './config.js?v=878e52b9';
+import { CONFIG } from './config.js?v=f26f3f01';
 
 const isWhole = (x) => Number.isSafeInteger(x);
 const no = (why, more = {}) => ({ ok: false, why, ...more });
@@ -19,6 +19,9 @@ export function monthlyPayment(rest, months, rate = CONFIG.rate, c = CONFIG) {
   const bottom = d * m * step;
   return Number((top + bottom - 1n) / bottom * step);
 }
+
+// Совет по сроку: чем больше остаток, тем длиннее (Т-116). Остатка нет: совета нет.
+export const adviceMonths = (rest, c = CONFIG) => (rest > 0 ? (c.advice.steps.find(([below]) => rest < below)?.[1] ?? c.advice.max) : null);
 
 function checkPrice(price, c) {
   if (price === null || price === undefined) return no('price-empty');

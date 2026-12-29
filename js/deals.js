@@ -1,11 +1,11 @@
 // Рассрочка: проверка формы, условия, правка, поиск. Оплаты в pays.js, память в base.js.
 // Условия хранятся готовыми: сменятся ставки калькулятора, старые рассрочки останутся как были.
-import { calculate } from './calc.js?v=878e52b9';
-import { CONFIG } from './config.js?v=878e52b9';
-import { isDate } from './dates.js?v=878e52b9';
-import { DOC, ME, newId } from './base.js?v=878e52b9';
-import { paidSum } from './pays.js?v=878e52b9';
-import { parse, parseRate, reason } from './text.js?v=878e52b9';
+import { calculate } from './calc.js?v=f26f3f01';
+import { CONFIG } from './config.js?v=f26f3f01';
+import { isDate } from './dates.js?v=f26f3f01';
+import { DOC, ME, newId } from './base.js?v=f26f3f01';
+import { paidSum } from './pays.js?v=f26f3f01';
+import { parse, parseRate, reason } from './text.js?v=f26f3f01';
 
 const TERMS = ['price', 'down', 'months', 'rate'];
 
