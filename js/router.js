@@ -1,17 +1,17 @@
 // Разделы и адреса экранов. Калькулятор живёт в index.html, остальные экраны рисуются в #view.
-import { change, onOther, read } from './base.js?v=e78bbf54';
-import { today } from './dates.js?v=e78bbf54';
-import { build } from './deals.js?v=e78bbf54';
-import { totals } from './money.js?v=e78bbf54';
-import { actions, openCopy } from './actions.js?v=e78bbf54';
-import { toast } from './dialog.js?v=e78bbf54';
-import { broken } from './screens/ui.js?v=e78bbf54';
-import { listScreen, rows } from './screens/list.js?v=e78bbf54';
-import { fundMonthScreen, pickPeriod, statsScreen } from './screens/stats.js?v=e78bbf54';
-import { dealScreen, monthScreen } from './screens/deal.js?v=e78bbf54';
-import { cashScreen, fundScreen, fundsScreen } from './screens/money.js?v=e78bbf54';
-import { newsScreen, settingsScreen } from './screens/settings.js?v=e78bbf54';
-import { blank, check, formScreen, fromDeal, typed } from './screens/form.js?v=e78bbf54';
+import { change, onOther, read } from './base.js?v=131c1bff';
+import { today } from './dates.js?v=131c1bff';
+import { build } from './deals.js?v=131c1bff';
+import { totals } from './money.js?v=131c1bff';
+import { actions, openCopy } from './actions.js?v=131c1bff';
+import { toast } from './dialog.js?v=131c1bff';
+import { broken } from './screens/ui.js?v=131c1bff';
+import { TABS, listScreen, rows } from './screens/list.js?v=131c1bff';
+import { fundMonthScreen, pickPeriod, statsScreen } from './screens/stats.js?v=131c1bff';
+import { dealScreen, monthScreen } from './screens/deal.js?v=131c1bff';
+import { cashScreen, fundScreen, fundsScreen } from './screens/money.js?v=131c1bff';
+import { newsScreen, settingsScreen } from './screens/settings.js?v=131c1bff';
+import { blank, check, formScreen, fromDeal, typed } from './screens/form.js?v=131c1bff';
 
 const $ = (s) => document.querySelector(s);
 const view = $('#view');
@@ -22,9 +22,11 @@ const look = { find: '', tab: 'all', all: false };
 const route = () => location.hash.replace(/^#\/?/, '').split('/');
 const go = (hash) => { if (location.hash === hash) paint(); else location.replace(hash); };
 const deal = (s, id) => s.deals.find((d) => d.id === id);
+// Отбор живёт в адресе: обновление и ссылка его не сбрасывают. Вернулись в раздел: отбор прежний
+const keepTab = () => history.replaceState(null, '', look.tab === 'all' ? '#/rassrochki' : `#/rassrochki/${look.tab}`);
 // Экран отдаёт разметку или пусто, если такой записи нет
 const SCREENS = {
-  rassrochki: ['left', (s) => listScreen(s, today(), look)],
+  rassrochki: ['left', (s, tab) => { if (Object.hasOwn(TABS, tab || '')) look.tab = tab; else keepTab(); return listScreen(s, today(), look); }],
   itogi: ['left', (s, at) => statsScreen(s, today(), at)],
   d: ['right', (s, id, month) => fundMonthScreen(s, id, month)],
   r: ['left', (s, id) => deal(s, id) && dealScreen(s, deal(s, id), today())],
@@ -85,10 +87,11 @@ view.addEventListener('submit', (e) => {
 view.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-do]');
   if (!b) return;
-  const what = b.dataset.do, at = location.hash;
-  if (what === 'tab') look.tab = b.dataset.tabId;
-  else if (what === 'all') look.all = true;
-  else {
+  const what = b.dataset.do;
+  if (what === 'tab') { look.tab = b.dataset.tabId; keepTab(); }
+  if (what === 'all') look.all = true;
+  const at = location.hash;
+  if (what !== 'tab' && what !== 'all') {
     try { const to = await actions[what]({ ...b.dataset }); if (to) { go(to); return; } } catch { toast('Не сохранилось: память устройства закрыта или заполнена'); }
   }
   if (location.hash !== at) return;

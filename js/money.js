@@ -1,8 +1,8 @@
 // Касса, спонсоры, итоги. Без экрана, проверяют тесты. Деньги: целые рубли.
-import { addMonths } from './dates.js?v=e78bbf54';
-import { ME } from './base.js?v=e78bbf54';
-import { status } from './pays.js?v=e78bbf54';
-import { monthName } from './screens/ui.js?v=e78bbf54';
+import { addMonths } from './dates.js?v=131c1bff';
+import { ME } from './base.js?v=131c1bff';
+import { status } from './pays.js?v=131c1bff';
+import { monthName } from './screens/ui.js?v=131c1bff';
 
 export const KINDS = {
   invest: { sign: 1, name: 'Вложил' },

@@ -12,8 +12,8 @@ a.total { display: block; color: var(--on-deep); text-decoration: none; }
 
 /* Отбор */
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
-.chips button { flex: 1 1 auto; min-height: 52px; padding: 4px 6px; line-height: 1.15; border: 2px solid var(--edge); border-radius: var(--r); background: var(--panel); font-size: 15px; font-weight: 600; cursor: pointer; }
-.chips b { display: block; font: 600 16px/1 var(--num-font); }
+.chips button { flex: 1 1 auto; min-height: 52px; padding: 4px 6px; line-height: 1.15; border: 2px solid var(--edge); border-radius: var(--r); background: var(--panel); font-size: var(--f-s); font-weight: 600; cursor: pointer; }
+.chips b { display: block; font: 600 var(--f-m)/1 var(--num-font); }
 .chips [aria-pressed=true], .chips [aria-checked=true] { background: var(--act); border-color: var(--act); color: var(--on-act); }
 .chips.three { display: grid; grid-template-columns: 1.4fr 1fr 1fr; margin: 8px 0 0; }
 .chips.three button { padding: 4px; line-height: 1.15; }
@@ -37,10 +37,11 @@ a.total { display: block; color: var(--on-deep); text-decoration: none; }
 .say { margin: 12px 0; }
 .sub { color: var(--text-2); }
 
-.go { display: flex; align-items: center; justify-content: space-between; min-height: 60px; margin-top: 12px; padding: 8px 16px; background: var(--panel); border-radius: var(--r); color: var(--text-2); text-decoration: none; }
+.go { display: flex; align-items: center; justify-content: space-between; min-height: 60px; width: 100%; margin-top: 12px; padding: 8px 16px; border: 0; background: var(--panel); border-radius: var(--r); color: var(--text-2); text-align: left; text-decoration: none; cursor: pointer; }
 .go b { display: block; color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
 .go svg, .top-l svg { flex: none; width: 24px; height: 24px; }
-.note { margin: 0 0 12px; padding: 8px 16px; background: var(--panel); border-left: 8px solid var(--mark); }
+.note { margin: 0 0 12px; padding: 8px 16px; background: var(--panel); border-radius: var(--r); }
+.note .quiet { padding: 0; }
 #view .empty .btn + .btn { margin-top: 8px; }
 
 /* Спонсоры */
@@ -48,18 +49,18 @@ a.total { display: block; color: var(--on-deep); text-decoration: none; }
 .fund { display: block; padding: 14px 16px; background: var(--panel); border-radius: var(--r); color: inherit; text-decoration: none; }
 .fund:active, .go:active { opacity: .75; }
 .top-l { display: flex; justify-content: space-between; gap: 8px; }
-.top-l b { font-size: 19px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.top-l b { font-size: var(--f-l); font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
 .nums { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 8px 0 6px; }
 .nums i, .nums b { display: block; font-style: normal; }
-.nums i { font-size: 15px; color: var(--text-2); }
-.nums b { font: 600 25px/1.2 var(--num-font); white-space: nowrap; }
+.nums i { font-size: var(--f-s); color: var(--text-2); }
+.nums b { font: 600 var(--f-l)/1.2 var(--num-font); white-space: nowrap; }
 
 /* Деньги по месяцам */
 .bars { list-style: none; margin: 0; padding: 8px 16px; background: var(--panel); border-radius: var(--r); }
 .bars li { display: grid; grid-template-columns: 106px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 36px; }
 .bars i { display: block; height: 16px; }
 .bars i b { display: block; height: 100%; min-width: 0; background: var(--act); border-radius: 0 4px 4px 0; }
-.bars em { font: 600 17px/1 var(--num-font); white-space: nowrap; }
+.bars em { font: 600 var(--f-m)/1 var(--num-font); white-space: nowrap; }
 .bars .bad i b { background: var(--bad); }
 .bars .bad span, .bars .bad em { color: var(--bad); font-weight: 600; }
 
@@ -73,13 +74,29 @@ a.total { display: block; color: var(--on-deep); text-decoration: none; }
 .period { display: flex; gap: 8px; margin: 0 0 12px; max-width: 640px; }
 .period .btn { flex: none; width: 48px; padding: 0; display: grid; place-items: center; }
 .period svg { width: 24px; height: 24px; }
-.period select { flex: 1 1 0; min-width: 0; min-height: 52px; padding: 0 8px; border: 2px solid var(--edge); border-radius: var(--r); background: var(--panel); color: var(--text); font: inherit; font-weight: 600; }
+.period #p-month { flex-grow: 1.35; }
 .period select:disabled { opacity: .6; }
 .funds.one { grid-template-columns: 1fr; }
 
-.put select { font-size: 18px; color: var(--text); padding-right: 40px; background-image: linear-gradient(45deg, transparent 50%, var(--text) 50%), linear-gradient(-45deg, transparent 50%, var(--text) 50%); background-size: 8px 8px; background-position: right 22px center, right 14px center; background-repeat: no-repeat; }
-.put option { background: var(--panel); color: var(--text); }
+/* Список выбора везде один: форма, окно, статистика */
+.put select, .period select { width: 100%; min-width: 0; height: 52px; padding: 0 36px 0 12px; border: 2px solid var(--edge); border-radius: var(--r); color: var(--text); font: 400 var(--f-m)/1.2 var(--text-font); outline: 0; -webkit-appearance: none; appearance: none;
+  background: var(--panel) linear-gradient(45deg, transparent 50%, var(--text) 50%) right 20px center / 8px 8px no-repeat; background-image: linear-gradient(45deg, transparent 50%, var(--text) 50%), linear-gradient(-45deg, transparent 50%, var(--text) 50%); background-position: right 20px center, right 12px center; }
+.period select { flex: 1 1 0; padding: 0 24px 0 8px; background-position: right 14px center, right 6px center; }
+.put select:focus, .period select:focus { border-color: var(--tag); }
+.put option, .period option { background: var(--panel); color: var(--text); }
 .hint { margin-top: 4px; color: var(--text-2); }
+
+/* Карточки выбора в окне: видно оба варианта с примером */
+.choice { margin-inline: 0; padding: 0; border: 0; min-width: 0; }
+.choice legend { padding: 0; font-weight: 600; }
+.put.choice label { position: relative; display: block; margin: 8px 0 0; font-weight: 400; }
+.put.choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.choice span { display: block; position: relative; padding: 12px 16px 12px 48px; border: 2px solid var(--edge); border-radius: var(--r); color: var(--text-2); }
+.choice b { display: block; color: var(--text); font-weight: 600; }
+.choice span::before { content: ''; position: absolute; left: 14px; top: 13px; width: 20px; height: 20px; border: 2px solid var(--edge); border-radius: 50%; }
+.choice input:checked + span { border-color: var(--act); background: var(--soft); }
+.choice input:checked + span::before { border: 6px solid var(--act); }
+.choice input:focus-visible + span { outline: 3px solid var(--tag); outline-offset: 2px; }
 
 /* Настройки */
 .set { display: block; width: 100%; padding: 12px 16px; background: var(--panel); border: 0; border-radius: var(--r); text-align: left; }
@@ -95,6 +112,6 @@ a.total { display: block; color: var(--on-deep); text-decoration: none; }
 .news li { margin-bottom: 6px; }
 
 #toast { pointer-events: none; position: fixed; z-index: 9; left: 50%; bottom: calc(var(--nav) + 16px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); padding: 14px 18px; border-radius: var(--r); background: var(--text); color: var(--page); font-weight: 600; }
-@media (max-width: 359px) { .chips button { padding: 4px; font-size: 14px; } .bars li { grid-template-columns: 96px minmax(0, 1fr) auto; gap: 8px; } .bars span { font-size: 15px; } }
+@media (max-width: 359px) { .period { gap: 4px; } .period select { font-size: var(--f-s); } .chips button { padding: 4px; font-size: var(--f-s); } .bars li { grid-template-columns: 96px minmax(0, 1fr) auto; gap: 8px; } .bars span { font-size: var(--f-s); } }
 @media (min-width: 900px) { .funds { grid-template-columns: 1fr 1fr; } .chips:not(.three) { max-width: 560px; } .btn.wide { max-width: 640px; } .two .btn.wide { max-width: none; } }
 @media (prefers-reduced-motion: reduce) { .switch i::after { transition: none; } }

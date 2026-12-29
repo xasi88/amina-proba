@@ -1,11 +1,11 @@
 // Экран «Статистика» (месяц, год, всё время) и страница месяца у спонсора.
-import { rub } from '../text.js?v=e78bbf54';
-import { ME } from '../base.js?v=e78bbf54';
-import { addMonths } from '../dates.js?v=e78bbf54';
-import { ahead, flow, totals } from '../money.js?v=e78bbf54';
-import { books, leftOf, monthRows, stats, years } from '../books.js?v=e78bbf54';
-import { row } from './list.js?v=e78bbf54';
-import { NAMES, count, day, esc, head, line, money, monthName, months, next, prev, progress, short, signed } from './ui.js?v=e78bbf54';
+import { rub, term } from '../text.js?v=131c1bff';
+import { ME } from '../base.js?v=131c1bff';
+import { addMonths } from '../dates.js?v=131c1bff';
+import { ahead, flow, totals } from '../money.js?v=131c1bff';
+import { books, leftOf, monthRows, stats, years } from '../books.js?v=131c1bff';
+import { row } from './list.js?v=131c1bff';
+import { NAMES, count, day, esc, head, line, money, monthName, months, next, prev, progress, short, signed } from './ui.js?v=131c1bff';
 
 const ALL = 'vse';
 const bars = (list, now) => {
@@ -13,6 +13,8 @@ const bars = (list, now) => {
   return `<ul class="bars pick">${list.map((x) => `<li><a href="#/itogi/${x.p}"${x.p === now ? ' aria-current="true"' : ''}><span>${x.name}</span><i><b style="width:${(Math.max(0, x.sum) / max) * 100}%"></b></i><em>${signed(x.sum)}</em></a></li>`).join('')}</ul>`;
 };
 const opt = (v, name, now) => `<option value="${v}"${v === now ? ' selected' : ''}>${name}</option>`;
+// Строка с нулём ничего не говорит: не показываем
+const some = (name, x, cls) => (x ? money(name, x, cls) : '');
 const step = (p, k) => (p.length === 7 ? addMonths(`${p}-01`, k).slice(0, 7) : String(Number(p) + k));
 
 export function statsScreen(s, today, at) {
@@ -27,16 +29,17 @@ export function statsScreen(s, today, at) {
     <span class="nums"><span><i>Принёс дохода</i><b>${rub(c.came)}</b></span><span><i>Из них мне</i><b>${rub(c.mine)}</b></span></span>
     <span class="sub">Клиенты заплатили ${rub(c.got)}${me ? '' : `. Его доля ${rub(c.his)}`}</span></a></li>`; };
   const owe = t.list.filter((z) => z.s.left).sort((a, c) => c.s.left - a.s.left).slice(0, 5);
+  const deals = (x.fresh ? line('Новые', count(x.fresh)) : '') + some('Продали на', x.sale) + some('Доход с новых, когда заплатят', x.plan) + (x.closed ? line('Закрыты', String(x.closed)) : '') + some('Ещё ждём', x.wait) + some('Просрочено', x.late, 'bad');
   return `${head('Статистика', '#/rassrochki')}
     <div class="period">${arrow(-1, 'Раньше')}<select id="p-month" aria-label="Месяц"${p ? '' : ' disabled'}>${opt('', 'Весь год', p.slice(5))}${NAMES.map((n, i) => opt(String(i + 1).padStart(2, '0'), n, p.slice(5))).join('')}</select><select id="p-year" aria-label="Год">${opt('', 'Всё время', year)}${list.sort().map((v) => opt(v, v, year)).join('')}</select>${arrow(1, 'Позже')}</div>
     <div class="two"><div>
       <section class="total"><p>Доход за ${title}</p><div class="big">${signed(x.came)}</div>${p ? '' : progress(t.came, t.income, `Когда все заплатят: ${rub(t.income)}`)}<dl>${line('Мне', rub(x.mine))}${line('Спонсорам', rub(x.his))}</dl></section>
       <h2>Кто сколько принёс</h2><ul class="funds one">${[...x.who].sort((a, c) => c.came - a.came || c.got - a.got).map(card).join('')}</ul>
       <h2>Деньги: пришло и ушло</h2>
-      <dl class="facts">${money('Заплатили клиенты', x.clients)}${money('Вложили', x.invest)}${money('Закупки', -x.cost)}${money('Выплатил спонсорам', -x.paid)}${money('Забрал себе', -x.taken)}${money('Вернул вложенное', -x.back)}${money('Расходы', -x.out)}${money(p ? 'Касса изменилась на' : 'Сейчас в кассе', x.flow, x.flow < 0 ? 'bad' : '')}</dl>
+      <dl class="facts">${some('Заплатили клиенты', x.clients)}${some('Вложили', x.invest)}${some('Закупки', -x.cost)}${some('Выплатил спонсорам', -x.paid)}${some('Забрал себе', -x.taken)}${some('Вернул вложенное', -x.back)}${some('Расходы', -x.out)}${money(p ? 'Касса изменилась на' : 'Сейчас в кассе', x.flow, x.flow < 0 ? 'bad' : '')}</dl>
     </div><div>
       <h2>Рассрочки</h2>
-      <dl class="facts">${line('Новые', count(x.fresh))}${money('Продали на', x.sale)}${money('Доход с новых, когда заплатят', x.plan)}${line('Закрыты', String(x.closed))}${money('Ещё ждём', x.wait)}${money('Просрочено', x.late, x.late ? 'bad' : '')}</dl>
+      ${deals ? `<dl class="facts">${deals}</dl>` : '<p>Новых рассрочек и платежей за это время нет.</p>'}
       <h2>Доход ${y ? `по месяцам, ${y}` : 'по годам'}</h2>${chart('came')}
       <h2>Заплатили клиенты ${y ? `по месяцам, ${y}` : 'по годам'}</h2>${chart('got')}
       ${p ? '' : `<h2>Ждём по месяцам</h2>${months(ahead(s.deals, today), t.late)}
@@ -56,11 +59,13 @@ export function statsLink(s, today) {
 export function monthList(s, id) {
   const me = id === ME, list = monthRows(s, id).filter((r, i) => i < 12 || (me ? r.mine > r.minePaid : r.his > r.hisPaid));
   if (!list.length) return '';
-  return `<h2>${me ? 'Мой доход' : 'Его доход'} по месяцам</h2><ul class="graph">${list.map((r) => {
+  const item = (r) => {
     const all = me ? r.mine : r.his, left = all - (me ? r.minePaid : r.hisPaid);
-    const say = all <= 0 ? 'дохода не было' : left > 0 ? `${me ? 'можно забрать' : 'осталось выплатить'} ${rub(left)}` : me ? 'забрал' : 'выплачено';
+    const say = all <= 0 ? 'дохода не было' : left === all ? (me ? 'ещё не забрал' : 'ещё не выплачено') : left > 0 ? `осталось ${rub(left)}` : me ? 'забрал' : 'выплачено';
     return `<li class="${all > 0 && left <= 0 ? 'paid' : ''}"><a href="#/d/${id}/${r.month}"><span>${monthName(r.month, true)}<em>${say}</em></span><b>${rub(all)}</b>${next}</a></li>`;
-  }).join('')}</ul>`;
+  };
+  const ul = (part) => `<ul class="graph">${part.map(item).join('')}</ul>`, rest = list.slice(3);
+  return `<h2>${me ? 'Мой доход' : 'Его доход'} по месяцам</h2>${ul(list.slice(0, 3))}${rest.length ? `<details class="more"><summary>Раньше, ещё ${term(rest.length)}</summary>${ul(rest)}</details>` : ''}`;
 }
 
 export function fundMonthScreen(s, id, month) {
@@ -73,8 +78,8 @@ export function fundMonthScreen(s, id, month) {
       <section class="total"><p>${me ? 'Мой доход' : `Его доля: ${esc(who.name)}`}</p><div class="big">${rub(all)}</div>${progress(paid, all, `${me ? 'Уже забрал' : 'Уже выплачено'}: ${rub(paid)}`)}</section>
       ${give ? act('payout', `${me ? 'Забрать' : 'Выплатить ему'}: ${rub(give)}`, true) : ''}${take ? act('take', `Забрать мою долю: ${rub(take)}`) : ''}
       ${give || take ? '' : `<p class="say">${all + r.mine > 0 ? 'За этот месяц рассчитались.' : 'Дохода за этот месяц нет.'}</p>`}
-      <dl class="facts">${me ? money('С моих рассрочек', r.own) + r.parts.map((c) => money(`Моя доля: ${esc(s.sponsors.find((x) => x.id === c.id).name)}`, c.mine)).join('') + money('Осталось забрать', give)
-    : money('Клиенты заплатили', r.got) + money('Из них вложенное', r.got - r.came) + money('Из них доход', r.came) + money('Его доля', r.his) + money('Осталось выплатить', give) + money('Моя доля', r.mine) + money('Осталось забрать', take)}</dl>
+      <dl class="facts">${me ? money('С моих рассрочек', r.own) + r.parts.map((c) => money(`Моя доля: ${esc(s.sponsors.find((x) => x.id === c.id).name)}`, c.mine)).join('') + (paid ? some('Осталось забрать', give) : '')
+    : money('Клиенты заплатили', r.got) + money('Из них вложенное', r.got - r.came) + money('Из них доход', r.came) + (paid ? some('Осталось выплатить', give) : '') + (take ? '' : money('Моя доля', r.mine))}</dl>
     </div><div>
       ${r.from.length ? `<h2>${me ? 'Кто заплатил по моим рассрочкам' : 'Кто заплатил'}</h2><ul class="graph">${r.from.map((f) => `<li><a href="#/r/${f.d.id}"><span>${esc(f.d.name)}<em>${short(f.date)}, ${f.down ? 'взнос' : 'оплата'}, доход ${rub(f.came)}</em></span><b>${rub(f.sum)}</b>${next}</a></li>`).join('')}</ul>` : ''}
       ${moves.length ? `<h2>Выплаты за этот месяц</h2><ul class="graph">${moves.map((m) => `<li><button type="button" data-do="editmove" data-id="${m.move}"><span>${m.what}<em>${day(m.date)}</em></span><b>${signed(m.sum)}</b>${next}</button></li>`).join('')}</ul>` : ''}

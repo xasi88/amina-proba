@@ -11,9 +11,11 @@
 /* Лишние поля формы под одной строкой */
 .more { margin: 4px 0 14px; }
 .more summary { display: flex; align-items: center; min-height: 52px; padding: 0 16px; background: var(--panel); border-radius: var(--r); font-weight: 600; cursor: pointer; }
-.more summary::before { content: '+'; width: 24px; font: 600 24px/1 var(--num-font); }
+.more summary::before { content: '+'; width: 24px; font: 600 var(--f-l)/1 var(--num-font); }
 .more[open] summary::before { content: '\2212'; }
 .more .put { margin-top: 14px; }
+#view .more { margin-top: 12px; }
+#view .more .graph { margin-top: 8px; }
 
 .facts dd a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; }
 

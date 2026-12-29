@@ -1,17 +1,17 @@
 // Действия кнопок (data-do). Меняют записи через base.change, экран перерисовывает router.
-import { ME, change, copyText, newId, parseCopy, read, restore } from './base.js?v=e78bbf54';
-import { iso, today, isDate } from './dates.js?v=e78bbf54';
-import { addPay, delPay, dueError, dueOf, editPay, moveDue, payErrors, status } from './pays.js?v=e78bbf54';
-import { KINDS, balance, dropSponsor, sponsor } from './money.js?v=e78bbf54';
-import { leftOf, moveErrors } from './books.js?v=e78bbf54';
-import { monthName } from './screens/ui.js?v=e78bbf54';
-import { addPrimer, dropPrimer, hasPrimer } from './primer.js?v=e78bbf54';
-import { sheets, workbook } from './xlsx.js?v=e78bbf54';
-import { tel } from './deals.js?v=e78bbf54';
-import { rub } from './text.js?v=e78bbf54';
-import { ask, toast } from './dialog.js?v=e78bbf54';
-import { openDeed } from './paper.js?v=e78bbf54';
-import { ding, prefs, setPref } from './prefs.js?v=e78bbf54';
+import { ME, change, copyText, newId, parseCopy, read, restore } from './base.js?v=131c1bff';
+import { iso, today, isDate } from './dates.js?v=131c1bff';
+import { addPay, delPay, dueError, dueOf, editPay, moveDue, payErrors, status } from './pays.js?v=131c1bff';
+import { KINDS, balance, dropSponsor, sponsor } from './money.js?v=131c1bff';
+import { leftOf, moveErrors } from './books.js?v=131c1bff';
+import { WAYS, monthName } from './screens/ui.js?v=131c1bff';
+import { addPrimer, dropPrimer, hasPrimer } from './primer.js?v=131c1bff';
+import { sheets, workbook } from './xlsx.js?v=131c1bff';
+import { tel } from './deals.js?v=131c1bff';
+import { rub } from './text.js?v=131c1bff';
+import { ask, toast } from './dialog.js?v=131c1bff';
+import { openDeed } from './paper.js?v=131c1bff';
+import { ding, prefs, setPref } from './prefs.js?v=131c1bff';
 
 const now = () => { const d = new Date(); return `${iso(d)}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 const deal = (s, id) => s.deals.find((d) => d.id === id);
@@ -24,8 +24,9 @@ function download(name, data, type) {
 }
 const pastMove = (text) => ({ invest: 'Вложение', payout: 'Выплата дохода', back: 'Возврат вложенного', take: 'Моя доля', out: 'Расход' })[text];
 
-const WAY_TEXT = 'Доход каждый месяц: в каждой оплате клиента есть его часть. После вложенного: сначала клиенты вернут цену товара, потом пойдёт доход.';
-const wayField = (x) => ({ id: 'way', label: 'Когда приходит доход', type: 'select', value: x?.way || 'part', options: [['part', 'Каждый месяц'], ['first', 'После вложенного']] });
+// Пример из калькулятора: 50 000 ₽, взнос 12 500, 6 платежей по 7 750. Числа сверяет тест tests/mesyacy
+const wayField = (x) => ({ id: 'way', label: 'Когда идёт доход', type: 'pick', value: x?.way || 'part', hint: `Пример: купили товар за ${rub(50000)}, продали за ${rub(59000)}. Доход ${rub(9000)} в обоих случаях, разница только во времени.`,
+  options: [['part', WAYS.part, `Клиент принёс ${rub(7750)}: из них ${rub(1182)} уже доход, его можно забрать.`], ['first', WAYS.first, `Пока клиент не заплатил ${rub(50000)}, дохода нет. Всё, что придёт потом, доход.`]] });
 
 export const actions = {
   async pay({ id }) {
@@ -92,7 +93,7 @@ export const actions = {
   },
   async way({ id }) {
     const x = read().sponsors.find((y) => y.id === id);
-    const v = await ask({ title: 'Когда считать доход', text: WAY_TEXT, fields: [wayField(x)] });
+    const v = await ask({ title: x.id === ME ? 'Мой доход' : `Доход: ${x.name}`, text: 'Новое условие заново посчитает доход по всем рассрочкам.', fields: [wayField(x)] });
     if (v) change((b) => { Object.assign(b.sponsors.find((y) => y.id === id), v); });
   },
   async editmove({ id }) {
@@ -127,10 +128,10 @@ async function seller(ok = 'Сохранить') {
 
 async function fund(id) {
   const s = read(), x = s.sponsors.find((y) => y.id === id);
-  const v = await ask({ title: x ? 'Изменить спонсора' : 'Новый спонсор', text: `${x ? 'Новые условия пересчитают доход по всем его рассрочкам. ' : ''}${WAY_TEXT}`, ok: x ? 'Сохранить' : 'Добавить',
+  const v = await ask({ title: x ? 'Изменить спонсора' : 'Новый спонсор', text: x ? 'Новая доля заново посчитает доход по всем его рассрочкам.' : '', ok: x ? 'Сохранить' : 'Добавить',
     fields: [{ id: 'name', label: 'Имя', type: 'text', value: x?.name }, { id: 'phone', label: 'Телефон, можно позже', type: 'tel', value: x?.phone },
       ...(x ? [] : [{ id: 'sum', label: 'Сколько вложил, ₽, можно позже', type: 'money', value: '' }]),
-      { id: 'share', label: 'Его доля дохода, %', type: 'int', value: x?.share ?? 50 }, wayField(x), { id: 'start', label: 'Договор на год с', type: 'date', value: x?.start || today() }],
+      { id: 'share', label: 'Его доля дохода, %', type: 'int', value: x?.share ?? 50 }, ...(x ? [] : [wayField()]), { id: 'start', label: 'Договор на год с', type: 'date', value: x?.start || today() }],
     check: (y) => {
       const e = {};
       if (!y.name) e.name = 'Напишите имя';

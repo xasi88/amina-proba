@@ -1,10 +1,10 @@
 // Новая рассрочка и правка: данные клиента, товар, условия. Платёж считается сразу.
-import { rub, term } from '../text.js?v=e78bbf54';
-import { errors, terms } from '../deals.js?v=e78bbf54';
-import { today } from '../dates.js?v=e78bbf54';
-import { DOC, ME } from '../base.js?v=e78bbf54';
-import { till } from '../books.js?v=e78bbf54';
-import { esc, grouped, head, pretty } from './ui.js?v=e78bbf54';
+import { rub, term } from '../text.js?v=131c1bff';
+import { errors, terms } from '../deals.js?v=131c1bff';
+import { today } from '../dates.js?v=131c1bff';
+import { DOC, ME } from '../base.js?v=131c1bff';
+import { till } from '../books.js?v=131c1bff';
+import { esc, grouped, head, pretty } from './ui.js?v=131c1bff';
 
 const FIELDS = [
   ['name', 'ФИО клиента', 'autocomplete="off" autocapitalize="words" maxlength="80"'],
@@ -27,6 +27,7 @@ const field = (f, id, label, attrs) => `<div class="put" data-put="${id}"><label
 export function price(f, old) {
   const t = terms(f, old);
   return t.ok ? `<p>Платёж в месяц</p><div class="big">${rub(t.payment)}</div><div class="sum"><span>${term(t.months)}</span><span>Всего ${rub(t.total)}</span></div>`
+    : ['price', 'down', 'months'].some((k) => !String(f[k]).trim()) ? `<p>Платёж в месяц</p><p>${t.text}</p>`
     : `<p class="stop">Расчёт недоступен</p><p>${t.text}</p>`;
 }
 

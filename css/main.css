@@ -3,7 +3,7 @@
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--page); color: var(--text); font: 400 16px/1.4 var(--text-font); }
 [hidden] { display: none !important; }
-button, input { font: inherit; color: inherit; }
+button, input, select { font: inherit; color: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 h1, h2, p, dl, dd { margin: 0; }
 h1 { font-size: 18px; font-weight: 600; }
