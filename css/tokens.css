@@ -1,4 +1,4 @@
-/* Цвета, шрифты и размеры калькулятора. Все цвета только отсюда. Вид: «Ценник», правила в docs/Калькулятор.md */
+/* Цвета, шрифты и размеры калькулятора. Все цвета только отсюда. Вид: «Ценник», правила в docs/Брендбук.md */
 @font-face { font-family: Golos; src: url(../fonts/golos-cyr.woff2); font-weight: 400 900; font-display: swap; unicode-range: U+0400-052F, U+2116; }
 @font-face { font-family: Golos; src: url(../fonts/golos-lat.woff2); font-weight: 400 900; font-display: swap; unicode-range: U+0000-03FF, U+2000-20CF; }
 @font-face { font-family: Oswald; src: url(../fonts/oswald-cyr.woff2); font-weight: 400 700; font-display: swap; unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }

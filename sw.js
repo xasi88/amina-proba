@@ -1,14 +1,17 @@
 // Калькулятор рассрочки: работа без сети.
 // Сначала сеть (человек видит новую версию), нет сети: сохранённая копия.
-// Хранилище копий общее у всех приложений адреса xasi88.github.io: трогаем только своё, имя с «amina-kalk-».
-const IMYA = 'amina-kalk-3';
+// Хранилище копий общее у всех приложений адреса xasi88.github.io: трогаем только своё.
+// Приложение: имя с «amina-», у пробы (amina-proba) с «amina-kalk-». Друг друга они не стирают.
 const KOREN = new URL(self.registration.scope).pathname;
+const PROBA = KOREN.startsWith('/amina-proba/');
+const IMYA = (PROBA ? 'amina-kalk-' : 'amina-') + '0.5.1';
+const moyo = (k) => (PROBA ? k.startsWith('amina-kalk-') : k.startsWith('amina-') && !k.startsWith('amina-kalk-'));
 const svoy = (u) => u.origin === location.origin && u.pathname.startsWith(KOREN);
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys()
-    .then((ks) => Promise.all(ks.filter((k) => k.startsWith('amina-kalk-') && k !== IMYA).map((k) => caches.delete(k))))
+    .then((ks) => Promise.all(ks.filter((k) => moyo(k) && k !== IMYA).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 

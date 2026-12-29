@@ -4,41 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Калькулятор рассрочки</title>
-<meta name="description" content="Платёж, срок и наценка по цене товара">
+<title>Амина калькулятор</title>
+<meta name="description" content="Рассрочка: платёж, срок и наценка по цене товара">
 <meta name="theme-color" content="#dfeceb">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="stylesheet" href="css/tokens.css?v=b75ae745">
-<link rel="stylesheet" href="css/main.css?v=b75ae745">
-<link rel="stylesheet" href="css/parts.css?v=b75ae745">
+<link rel="stylesheet" href="css/tokens.css?v=62bc32fa">
+<link rel="stylesheet" href="css/main.css?v=62bc32fa">
+<link rel="stylesheet" href="css/parts.css?v=62bc32fa">
 <script>try{var t=JSON.parse(localStorage.getItem('amina-kalk-1')||'{}').theme;if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-<script type="module" src="js/app.js?v=b75ae745"></script>
+<script type="module" src="js/app.js?v=62bc32fa"></script>
 </head>
 <body>
 <header class="top">
-  <h1>Калькулятор рассрочки</h1>
+  <h1>Амина калькулятор</h1>
   <button class="icon" id="theme" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
 </header>
 <main>
-  <div class="side">
-    <section class="form" aria-label="Условия">
-      <div class="modes" role="radiogroup" aria-label="Режим расчёта">
-        <button type="button" role="radio" data-mode="standard">Стандартный</button>
-        <button type="button" role="radio" data-mode="individual">Индивидуальный</button>
-      </div>
-      <div class="field" data-field="price"><div class="line"><label for="price">Стоимость товара</label><span class="box"><input id="price" inputmode="numeric" autocomplete="off" maxlength="16"><i>₽</i></span></div></div>
-      <div class="field" data-field="down"><div class="line"><label for="down">Первоначальный взнос</label><span class="box"><input id="down" inputmode="numeric" autocomplete="off" maxlength="16"><i>₽</i></span></div></div>
-      <div class="field" data-field="months"><div class="line"><label for="months">Срок рассрочки</label><span class="box"><input id="months" inputmode="numeric" autocomplete="off" maxlength="6"><i>мес</i></span></div></div>
-      <div class="under"><p id="hint"></p><button class="quiet" id="reset" type="button">Сбросить</button></div>
-    </section>
-    <section class="info" aria-label="Из чего складывается цена">
-      <h2>Из чего складывается цена</h2>
-      <div class="parts" aria-hidden="true"><i class="p-down"></i><i class="p-rest"></i><i class="p-mark"></i></div>
-      <dl id="rows"></dl>
-    </section>
-  </div>
+  <section class="form" aria-label="Условия">
+    <div class="modes" role="radiogroup" aria-label="Режим расчёта">
+      <button type="button" role="radio" data-mode="standard">Стандартный</button>
+      <button type="button" role="radio" data-mode="individual">Индивидуальный</button>
+    </div>
+    <div class="field" data-field="price"><div class="line"><label for="price">Стоимость товара</label><span class="box"><input id="price" inputmode="numeric" autocomplete="off" maxlength="16"><i>₽</i></span></div></div>
+    <div class="field" data-field="down"><div class="line"><label for="down">Первоначальный взнос</label><span class="box"><input id="down" inputmode="numeric" autocomplete="off" maxlength="16"><i>₽</i></span></div></div>
+    <div class="field" data-field="months"><div class="line"><label for="months">Срок рассрочки</label><span class="box"><input id="months" inputmode="numeric" autocomplete="off" maxlength="6"><i>мес</i></span></div></div>
+    <div class="under"><p id="hint"></p><button class="quiet" id="reset" type="button">Сбросить</button></div>
+  </section>
   <div class="result">
     <div class="hang">
       <svg class="thread" viewBox="0 0 24 100" preserveAspectRatio="none" aria-hidden="true"><path d="M12 100C0 70 2 30 9 0M12 100C22 72 20 30 14 0" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
@@ -49,13 +42,6 @@
       <button class="btn" id="copy" type="button">Копировать текст</button>
       <a class="btn main" id="wa" target="_blank" rel="noopener">Отправить в WhatsApp</a>
     </div>
-    <section class="chart" aria-label="График ежемесячных платежей">
-      <h2>График платежей</h2>
-      <div class="read" id="read"></div>
-      <div class="cols" id="cols" role="slider" tabindex="0" aria-label="Месяц графика" aria-valuemin="0"></div>
-      <div class="nums" id="nums" aria-hidden="true"></div>
-      <p class="key"><span class="k-down">Взнос</span><span class="k-pay">Платежи</span><span class="k-left">Осталось</span></p>
-    </section>
   </div>
 </main>
 <dialog id="card" aria-label="Картинка с расчётом">

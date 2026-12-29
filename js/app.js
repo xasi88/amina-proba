@@ -1,11 +1,10 @@
-// Экран калькулятора: поля, режимы, кнопки. Расчёт в calc.js, график в chart.js.
-import { CONFIG } from './config.js?v=b75ae745';
-import { standard, individual } from './calc.js?v=b75ae745';
-import { num, rub, term, monthsWord, parse, reason, clientText } from './text.js?v=b75ae745';
-import { drawChart, chartEvents } from './chart.js?v=b75ae745';
-import { cardEvents } from './card.js?v=b75ae745';
-import { drags } from './drag.js?v=b75ae745';
-import { load, save } from './store.js?v=b75ae745';
+// Экран калькулятора: поля, режимы, кнопки. Расчёт в calc.js.
+import { CONFIG } from './config.js?v=62bc32fa';
+import { standard, individual } from './calc.js?v=62bc32fa';
+import { num, rub, term, monthsWord, parse, reason, clientText } from './text.js?v=62bc32fa';
+import { cardEvents } from './card.js?v=62bc32fa';
+import { drags } from './drag.js?v=62bc32fa';
+import { load, save } from './store.js?v=62bc32fa';
 
 const $ = (s) => document.querySelector(s);
 const START = { mode: 'standard', price: '50000', down: '', months: '', own: false, theme: '' };
@@ -70,22 +69,6 @@ function drawTag(r, why) {
   last = key;
 }
 
-function drawInfo(r) {
-  $('.info').classList.toggle('off', !r.ok);
-  const v = (x) => (r.ok ? x() : '0' + '\u00a0₽');
-  const rows = [
-    ['Стоимость товара', v(() => rub(r.price))],
-    ['Первоначальный взнос', v(() => rub(r.down)), 'k-down'],
-    ['Остаток стоимости', v(() => rub(r.rest)), 'k-pay'],
-    ['Общая наценка', v(() => rub(r.markup)), 'k-mark'],
-    ['Итого в рассрочку', v(() => rub(r.total)), '', 'all'],
-    ['Наценка в месяц', v(() => rub(r.perMonth))],
-    ['Наценка от стоимости', r.ok ? num(r.percent).replace(/(,\d)0$/, '$1') + '%' : '0%'],
-  ];
-  $('#rows').innerHTML = rows.map(([a, b, dot, cls]) => `<div class="${cls || ''}"><dt class="${dot ? `dot ${dot}` : ''}">${a}</dt><dd>${b}</dd></div>`).join('');
-  if (r.ok) [['.p-down', r.down], ['.p-rest', r.rest], ['.p-mark', r.markup]].forEach(([q, w]) => $(q).style.setProperty('--w', w));
-}
-
 function drawFields(r, why) {
   const own = s.mode === 'individual';
   const shown = own ? s : { price: s.price, down: r.ok ? String(r.down) : '', months: r.ok ? String(r.months) : '' };
@@ -117,7 +100,7 @@ function drawFields(r, why) {
 function draw() {
   const r = compute(), why = r.ok ? null : reason(r);
   document.querySelectorAll('[data-mode]').forEach((b) => { b.setAttribute('aria-checked', b.dataset.mode === s.mode); b.tabIndex = b.dataset.mode === s.mode ? 0 : -1; });
-  drawFields(r, why); drawTag(r, why); drawInfo(r); drawChart(r);
+  drawFields(r, why); drawTag(r, why);
   $('#copy').disabled = $('#shot').disabled = !r.ok;
   const wa = $('#wa');
   wa.setAttribute('aria-disabled', !r.ok);
@@ -198,7 +181,6 @@ function theme() {
 $('#theme').addEventListener('click', () => { s.theme = theme() === 'dark' ? 'light' : 'dark'; theme(); save(s); });
 night.addEventListener('change', theme);
 
-chartEvents();
 cardEvents(compute);
 addEventListener('resize', fit);
 document.fonts.ready.then(fit);
