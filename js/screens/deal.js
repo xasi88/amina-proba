@@ -1,13 +1,13 @@
 // Карточка рассрочки, экран одного месяца, история правок.
-import { rub, term, waLink } from '../text.js?v=131c1bff';
-import { tel } from '../deals.js?v=131c1bff';
-import { addMonths } from '../dates.js?v=131c1bff';
-import { logOf, status } from '../pays.js?v=131c1bff';
-import { income } from '../money.js?v=131c1bff';
-import { day, days, esc, head, line, money, next, progress, short } from './ui.js?v=131c1bff';
+import { percent, rub, term, waLink } from '../text.js?v=66199ff7';
+import { tel } from '../deals.js?v=66199ff7';
+import { addMonths } from '../dates.js?v=66199ff7';
+import { logOf, status } from '../pays.js?v=66199ff7';
+import { income } from '../money.js?v=66199ff7';
+import { day, days, esc, head, line, money, next, progress, short } from './ui.js?v=66199ff7';
 
 const WHAT = { add: 'Оплата записана', edit: 'Оплата изменена', del: 'Оплата удалена', due: 'Срок перенесён', note: 'Комментарий', terms: 'Условия изменены' };
-const say = (x) => (x.price !== undefined ? `цена ${rub(x.price)}, взнос ${rub(x.down)}, ${term(x.months)} по ${rub(x.payment)}, всего ${rub(x.total)}, дата ${day(x.date)}` : x.sum === undefined ? day(x.date) : `${rub(x.sum)}, ${day(x.date)}`);
+const say = (x) => (x.price !== undefined ? `цена ${rub(x.price)}, взнос ${rub(x.down)}, ${term(x.months)} по ${rub(x.payment)}${x.rate === undefined ? '' : `, наценка ${percent(x.rate)} в месяц`}, всего ${rub(x.total)}, дата ${day(x.date)}` : x.sum === undefined ? day(x.date) : `${rub(x.sum)}, ${day(x.date)}`);
 const history = (log) => `<ul class="log">${[...log].reverse().map((x) => `<li><b>${WHAT[x.what] || 'Изменение'}, ${short(x.at.slice(0, 10))}</b>${x.was && x.now && x.what !== 'note' ? `<span>Было: ${say(x.was)}</span><span>Стало: ${say(x.now)}</span>` : x.was || x.now ? `<span>${x.what === 'terms' ? 'Было: ' : ''}${say(x.now || x.was)}</span>` : ''}${x.note ? `<span class="said">${esc(x.note)}</span>` : ''}</li>`).join('')}</ul>`;
 const WORD = { paid: 'Оплачен', short: 'Внёс не всё, остальное в последнем платеже', late: 'Просрочен', next: 'Ждём', part: 'Внёс часть', wait: 'Впереди' };
 
@@ -26,7 +26,7 @@ export function dealScreen(s, d, today) {
       ${d.phone ? `<div class="pair"><a class="btn" href="tel:+${tel(d.phone)}">Позвонить</a>${o ? `<a class="btn" href="${esc(remind(d, x))}" target="_blank" rel="noopener">Напомнить</a>` : `<a class="btn" href="${waLink(tel(d.phone))}" target="_blank" rel="noopener">WhatsApp</a>`}</div>` : ''}
       <button class="btn wide" type="button" data-do="deed" data-id="${d.id}">Договор</button>
       <h2>Условия</h2>
-      <dl class="facts">${line('Платёж', `${rub(d.payment)}, ${term(d.months)}`)}${line('Дата продажи', day(d.date))}${d.phone ? line('Телефон', esc(d.phone)) : ''}${d.doc?.gname ? line('Поручитель', esc(d.doc.gname)) : ''}${d.doc?.gphone ? line('Его телефон', `<a href="tel:+${tel(d.doc.gphone)}">${esc(d.doc.gphone)}</a>`) : ''}${money('Стоимость товара', d.price)}${money('Первый взнос', d.down)}${money('Всего', d.total)}${money('Доход', income(d))}</dl>
+      <dl class="facts">${line('Платёж', `${rub(d.payment)}, ${term(d.months)}`)}${line('Дата продажи', day(d.date))}${d.phone ? line('Телефон', esc(d.phone)) : ''}${d.doc?.gname ? line('Поручитель', esc(d.doc.gname)) : ''}${d.doc?.gphone ? line('Его телефон', `<a href="tel:+${tel(d.doc.gphone)}">${esc(d.doc.gphone)}</a>`) : ''}${money('Стоимость товара', d.price)}${money('Первый взнос', d.down)}${d.rate === undefined ? '' : line('Наценка в месяц', `${percent(d.rate)} на остаток`)}${money('Всего', d.total)}${money('Доход', income(d))}</dl>
       <a class="go" href="#/s/${who.id}"><span>На чьи деньги<b>${esc(who.name)}</b></span>${next}</a>
     </div><div>
       <h2>Платежи</h2>

@@ -1,8 +1,8 @@
 // Математика калькулятора: без экрана. Проверяют тесты в tests/.
 // Деньги: целые рубли. Дроби считаются целыми числами BigInt, поэтому округление не ошибается.
-import { CONFIG } from './config.js?v=131c1bff';
+import { CONFIG } from './config.js?v=66199ff7';
 
-// '0.0533333333333333' -> { n: 533333333333333n, d: 10000000000000000n }
+// '0.25' -> { n: 25n, d: 100n }
 function fraction(text) {
   const [whole, part = ''] = text.split('.');
   return { n: BigInt(whole + part), d: 10n ** BigInt(part.length) };
@@ -21,11 +21,10 @@ export function standardDown(price, c = CONFIG) {
 
 export const standardMonths = (rest, c = CONFIG) => pick(c.terms, rest); // J6
 export const hintMonths = (rest, c = CONFIG) => pick(c.hints, rest);     // O18
-export const rateOf = (rest, c = CONFIG) => (rest < c.rates.edge ? c.rates.below : c.rates.from);
 
-// H6, H19: остаток * (1 + K * M) / M, вверх до 50 рублей.
-export function monthlyPayment(rest, months, c = CONFIG) {
-  const { n, d } = fraction(rateOf(rest, c));
+// Остаток * (1 + ставка * M) / M, вверх до 50 рублей. rate: процентов в месяц, до сотых.
+export function monthlyPayment(rest, months, rate = CONFIG.rate, c = CONFIG) {
+  const n = BigInt(Math.round(rate * 100)), d = 10000n;
   const m = BigInt(months);
   const step = BigInt(c.payment.step);
   const top = BigInt(rest) * (d + n * m);
@@ -41,14 +40,14 @@ function checkPrice(price, c) {
   return null;
 }
 
-function finish(price, down, months, c) {
+function finish(price, down, months, rate, c) {
   const rest = price - down;
-  const payment = monthlyPayment(rest, months, c);
+  const payment = monthlyPayment(rest, months, rate, c);
   const total = payment * months + down;
   const markup = total - price;
   return {
     ok: true, price, down, rest, months, payment, total, markup,
-    rate: rateOf(rest, c),
+    rate,                               // процентов в месяц на остаток
     perMonth: markup / months,          // N6, N19: без округления
     percent: (markup / price) * 100,    // справочно, в расчёт не входит
     hint: hintMonths(rest, c),
@@ -62,11 +61,11 @@ export function standard(price, c = CONFIG) {
   const down = standardDown(price, c);
   const rest = price - down;
   if (rest < c.rest.minStandard) return no('rest-low', { rest });
-  return finish(price, down, standardMonths(rest, c), c);
+  return finish(price, down, standardMonths(rest, c), c.rate, c);
 }
 
-// Индивидуальный расчёт: взнос и срок задаёт человек. Наименьшего остатка и наименьшего взноса здесь нет, как в Excel.
-export function individual(price, down, months, c = CONFIG) {
+// Индивидуальный расчёт: взнос, срок и ставку задаёт человек. Наименьшего остатка и наименьшего взноса здесь нет, как в Excel.
+export function individual(price, down, months, rate = CONFIG.rate, c = CONFIG) {
   const bad = checkPrice(price, c);
   if (bad) return bad;
   if (down === null || down === undefined) return no('down-empty');
@@ -76,7 +75,8 @@ export function individual(price, down, months, c = CONFIG) {
   if (months === null || months === undefined) return no('months-empty', { rest });
   if (!isWhole(months) || months < 1) return no('months-bad', { rest });
   if (months > c.months.max) return no('months-high', { rest });
-  return finish(price, down, months, c);
+  if (!(rate >= 0 && rate < 100)) return no('rate-bad', { rest });
+  return finish(price, down, months, rate, c);
 }
 
 // График: сколько внесено и сколько осталось после каждого месяца. Месяц 0: первый взнос.

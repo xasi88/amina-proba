@@ -1,17 +1,18 @@
 // Разделы и адреса экранов. Калькулятор живёт в index.html, остальные экраны рисуются в #view.
-import { change, onOther, read } from './base.js?v=131c1bff';
-import { today } from './dates.js?v=131c1bff';
-import { build } from './deals.js?v=131c1bff';
-import { totals } from './money.js?v=131c1bff';
-import { actions, openCopy } from './actions.js?v=131c1bff';
-import { toast } from './dialog.js?v=131c1bff';
-import { broken } from './screens/ui.js?v=131c1bff';
-import { TABS, listScreen, rows } from './screens/list.js?v=131c1bff';
-import { fundMonthScreen, pickPeriod, statsScreen } from './screens/stats.js?v=131c1bff';
-import { dealScreen, monthScreen } from './screens/deal.js?v=131c1bff';
-import { cashScreen, fundScreen, fundsScreen } from './screens/money.js?v=131c1bff';
-import { newsScreen, settingsScreen } from './screens/settings.js?v=131c1bff';
-import { blank, check, formScreen, fromDeal, typed } from './screens/form.js?v=131c1bff';
+import { change, onOther, read } from './base.js?v=66199ff7';
+import { today } from './dates.js?v=66199ff7';
+import { build } from './deals.js?v=66199ff7';
+import { totals } from './money.js?v=66199ff7';
+import { actions, openCopy } from './actions.js?v=66199ff7';
+import { toast } from './dialog.js?v=66199ff7';
+import { broken } from './screens/ui.js?v=66199ff7';
+import { TABS, listScreen, rows } from './screens/list.js?v=66199ff7';
+import { fundMonthScreen, pickPeriod, statsScreen } from './screens/stats.js?v=66199ff7';
+import { dealScreen, monthScreen } from './screens/deal.js?v=66199ff7';
+import { cashScreen, fundScreen, fundsScreen } from './screens/money.js?v=66199ff7';
+import { newsScreen, settingsScreen } from './screens/settings.js?v=66199ff7';
+import { rateText } from './text.js?v=66199ff7';
+import { blank, check, formScreen, fromDeal, typed } from './screens/form.js?v=66199ff7';
 
 const $ = (s) => document.querySelector(s);
 const view = $('#view');
@@ -57,7 +58,7 @@ function paint() {
 
 // Из калькулятора: условия новые, имя и товар из черновика остаются
 export function newDeal(r) {
-  draft = { ...(draft || blank()), price: String(r.price), down: String(r.down), months: String(r.months) };
+  draft = { ...(draft || blank()), price: String(r.price), down: String(r.down), months: String(r.months), rate: rateText(r.rate) };
   location.hash = '#/novaya';
 }
 

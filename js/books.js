@@ -1,9 +1,9 @@
 // Учёт по месяцам: сколько дохода пришло, чья доля, что выплачено и что осталось (Т-104 - Т-107).
 // Одни и те же числа берут карточка спонсора, страница месяца, статистика и Excel.
-import { ME } from './base.js?v=131c1bff';
-import { status } from './pays.js?v=131c1bff';
-import { rub } from './text.js?v=131c1bff';
-import { balance, cameIncome, flow, income, sponsor } from './money.js?v=131c1bff';
+import { ME } from './base.js?v=66199ff7';
+import { status } from './pays.js?v=66199ff7';
+import { rub } from './text.js?v=66199ff7';
+import { balance, cameIncome, flow, income, sponsor } from './money.js?v=66199ff7';
 
 const sum = (list, fn) => list.reduce((a, x) => a + fn(x), 0);
 // Раздать деньги по клеткам по порядку. Возвращает, что не поместилось

@@ -1,10 +1,11 @@
 // Новая рассрочка и правка: данные клиента, товар, условия. Платёж считается сразу.
-import { rub, term } from '../text.js?v=131c1bff';
-import { errors, terms } from '../deals.js?v=131c1bff';
-import { today } from '../dates.js?v=131c1bff';
-import { DOC, ME } from '../base.js?v=131c1bff';
-import { till } from '../books.js?v=131c1bff';
-import { esc, grouped, head, pretty } from './ui.js?v=131c1bff';
+import { percent, rateText, rub, term } from '../text.js?v=66199ff7';
+import { CONFIG } from '../config.js?v=66199ff7';
+import { errors, terms } from '../deals.js?v=66199ff7';
+import { today } from '../dates.js?v=66199ff7';
+import { DOC, ME } from '../base.js?v=66199ff7';
+import { till } from '../books.js?v=66199ff7';
+import { esc, grouped, head, pretty } from './ui.js?v=66199ff7';
 
 const FIELDS = [
   ['name', 'ФИО клиента', 'autocomplete="off" autocapitalize="words" maxlength="80"'],
@@ -19,8 +20,10 @@ const HELPER = [
 const PAPERS = [['pass', 'Паспорт клиента'], ['addr', 'Адрес клиента'], ['gpass', 'Паспорт поручителя'], ['gaddr', 'Адрес поручителя']].map((x) => [...x, 'autocomplete="off" maxlength="160"']);
 const TERMS = [['price', 'Стоимость товара, ₽', 16], ['down', 'Первый взнос, ₽', 16], ['months', 'Срок, месяцев', 6]];
 
-export const blank = () => ({ name: '', phone: '', goods: '', date: today(), price: '', down: '', months: '', sponsor: ME, ...Object.fromEntries(DOC.map((k) => [k, ''])) });
-export const fromDeal = (d) => Object.fromEntries(Object.keys(blank()).map((k) => [k, String((DOC.includes(k) ? d.doc?.[k] : d[k]) ?? '')]));
+const RATE = ['rate', 'Наценка в месяц на остаток, %', `inputmode="decimal" autocomplete="off" maxlength="5" placeholder="${rateText(CONFIG.rate)}"`];
+
+export const blank = () => ({ name: '', phone: '', goods: '', date: today(), price: '', down: '', months: '', rate: rateText(CONFIG.rate), sponsor: ME, ...Object.fromEntries(DOC.map((k) => [k, ''])) });
+export const fromDeal = (d) => Object.fromEntries(Object.keys(blank()).map((k) => [k, String((DOC.includes(k) ? d.doc?.[k] : k === 'rate' && d.rate !== undefined ? rateText(d.rate) : d[k]) ?? '')]));
 
 const field = (f, id, label, attrs) => `<div class="put" data-put="${id}"><label for="f-${id}">${label}</label><input id="f-${id}" name="${id}" ${attrs} value="${esc(f[id])}" aria-describedby="e-${id}"><p class="why" id="e-${id}" role="alert" hidden></p></div>`;
 
@@ -29,6 +32,14 @@ export function price(f, old) {
   return t.ok ? `<p>Платёж в месяц</p><div class="big">${rub(t.payment)}</div><div class="sum"><span>${term(t.months)}</span><span>Всего ${rub(t.total)}</span></div>`
     : ['price', 'down', 'months'].some((k) => !String(f[k]).trim()) ? `<p>Платёж в месяц</p><p>${t.text}</p>`
     : `<p class="stop">Расчёт недоступен</p><p>${t.text}</p>`;
+}
+
+// Ставка простыми словами: сколько это от полной цены. Чем больше взнос, тем меньше
+export function share(f, old) {
+  const t = terms(f, old);
+  if (!t.ok) return '';
+  if (t.rate === undefined) return 'Рассрочка записана до новой формулы. Пока условия не тронете, цифры прежние.';
+  return t.down ? `Со взносом это ${percent(t.rate * (t.price - t.down) / t.price)} в месяц от полной цены` : `Без взноса это те же ${percent(t.rate)} от полной цены`;
 }
 
 // Хватает ли свободных денег. Только предупреждаем: решает человек
@@ -46,7 +57,7 @@ export function formScreen(s, f, old = null) {
       <h2>Поручитель, если есть</h2>${HELPER.map((x) => field(f, ...x)).join('')}
       <details class="more"${PAPERS.some(([k]) => f[k]) ? ' open' : ''}><summary>Паспорт и адрес для договора</summary>${PAPERS.map((x) => field(f, ...x)).join('')}</details>
     </div><div>
-      <h2>Условия</h2>${TERMS.map(([id, label, n]) => field({ [id]: pretty(f[id]) }, id, label, `inputmode="numeric" autocomplete="off" maxlength="${n}"`)).join('')}
+      <h2>Условия</h2>${TERMS.map(([id, label, n]) => field({ [id]: pretty(f[id]) }, id, label, `inputmode="numeric" autocomplete="off" maxlength="${n}"`)).join('')}${field(f, ...RATE)}<p class="hint" id="f-share">${share(f, old)}</p>
       <section class="tag flat" id="f-tag" aria-live="polite">${price(f, old)}</section>
       <p class="why" id="f-fail" role="alert" hidden></p>
       <button class="btn main wide" type="submit">${old ? 'Сохранить' : 'Добавить рассрочку'}</button>
@@ -55,10 +66,10 @@ export function formScreen(s, f, old = null) {
 
 // Черновик и экран идут вместе: ввод меняет черновик, ценник пересчитывается сразу
 export function typed(s, f, input, old) {
-  const cond = TERMS.some(([id]) => id === input.name);
-  if (cond) grouped(input);
-  f[input.name] = cond ? input.value.replace(/\s/g, '') : input.value;
-  if (cond) document.querySelector('#f-tag').innerHTML = price(f, old);
+  const sum = TERMS.some(([id]) => id === input.name), cond = sum || input.name === 'rate';
+  if (sum) grouped(input);
+  f[input.name] = sum ? input.value.replace(/\s/g, '') : input.value;
+  if (cond) { document.querySelector('#f-tag').innerHTML = price(f, old); document.querySelector('#f-share').textContent = share(f, old); }
   if (cond || input.name === 'sponsor') document.querySelector('#f-free').textContent = enough(s, f, old);
   why(input.name, '');
 }
@@ -70,7 +81,7 @@ function why(id, text) {
 }
 // Показать все ошибки, встать на первую. true: можно сохранять
 export function check(f, old) {
-  const e = errors(f, old), ids = [...FIELDS, ...HELPER, ...TERMS].map(([id]) => id);
+  const e = errors(f, old), ids = [...FIELDS, ...HELPER, ...TERMS, RATE].map(([id]) => id);
   for (const id of ids) why(id, e[id] || '');
   const first = ids.find((id) => e[id]);
   if (first) document.querySelector(`#f-${first}`).focus();

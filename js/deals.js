@@ -1,12 +1,13 @@
 // Рассрочка: проверка формы, условия, правка, поиск. Оплаты в pays.js, память в base.js.
 // Условия хранятся готовыми: сменятся ставки калькулятора, старые рассрочки останутся как были.
-import { individual } from './calc.js?v=131c1bff';
-import { isDate } from './dates.js?v=131c1bff';
-import { DOC, ME, newId } from './base.js?v=131c1bff';
-import { paidSum } from './pays.js?v=131c1bff';
-import { parse, reason } from './text.js?v=131c1bff';
+import { individual } from './calc.js?v=66199ff7';
+import { CONFIG } from './config.js?v=66199ff7';
+import { isDate } from './dates.js?v=66199ff7';
+import { DOC, ME, newId } from './base.js?v=66199ff7';
+import { paidSum } from './pays.js?v=66199ff7';
+import { parse, parseRate, reason } from './text.js?v=66199ff7';
 
-const TERMS = ['price', 'down', 'months'];
+const TERMS = ['price', 'down', 'months', 'rate'];
 
 export function search(list, text) {
   const words = text.toLowerCase().replaceAll('ё', 'е').split(/\s+/).filter(Boolean);
@@ -15,13 +16,14 @@ export function search(list, text) {
 
 // Черновик формы (строки) -> условия. old: рассрочка, которую правят. Условия не тронули: цифры прежние.
 export function terms(f, old = null) {
-  const [price, down, months] = TERMS.map((k) => parse(f[k]));
-  if (old && old.price === price && old.down === down && old.months === months) return { ok: true, ...pick(old) };
-  const r = individual(price, down, months);
+  const [price, down, months] = ['price', 'down', 'months'].map((k) => parse(f[k])), own = parseRate(f.rate);
+  // Ставка с 0.15.0: у старых рассрочек её нет, поле пустое. Пусто: обычная ставка
+  if (old && old.price === price && old.down === down && old.months === months && (old.rate ?? null) === own) return { ok: true, ...pick(old) };
+  const r = individual(price, down, months, own ?? CONFIG.rate);
   if (r.ok && r.rest === 0) return { ok: false, field: 'down', text: 'Взнос равен цене: платить частями нечего' };
   return r.ok ? { ok: true, ...pick(r) } : { ok: false, ...reason(r) };
 }
-const pick = ({ price, down, months, payment, total }) => ({ price, down, months, payment, total });
+const pick = ({ price, down, months, payment, total, rate }) => ({ price, down, months, payment, total, ...(rate !== undefined && { rate }) });
 
 // Проверка формы: { поле: что исправить }
 export function errors(f, old = null) {

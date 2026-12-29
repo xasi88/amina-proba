@@ -85,6 +85,7 @@ a.total { display: block; color: var(--on-deep); text-decoration: none; }
 .put select:focus, .period select:focus { border-color: var(--tag); }
 .put option, .period option { background: var(--panel); color: var(--text); }
 .hint { margin-top: 4px; color: var(--text-2); }
+#f-share { margin: -8px 0 14px; }
 
 /* Карточки выбора в окне: видно оба варианта с примером */
 .choice { margin-inline: 0; padding: 0; border: 0; min-width: 0; }

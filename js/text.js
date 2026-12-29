@@ -1,5 +1,5 @@
 // Числа, слова и готовые тексты.
-import { CONFIG } from './config.js?v=131c1bff';
+import { CONFIG } from './config.js?v=66199ff7';
 
 const NB = '\u00a0';
 export const num = (x) => {
@@ -23,6 +23,15 @@ export function parse(raw) {
   return /^\d{1,12}$/.test(s) ? Number(s) : NaN;
 }
 
+// Ставка: «3,5» или «3.5», до сотых. Пусто: null, ошибка: NaN
+export function parseRate(raw) {
+  const s = String(raw ?? '').replace(/[\s%]/g, '').replace(',', '.');
+  if (!s) return null;
+  return /^\d{1,2}(\.\d{1,2})?$/.test(s) ? Number(s) : NaN;
+}
+export const rateText = (x) => String(Math.round(x * 100) / 100).replace('.', ',');
+export const percent = (x) => rateText(x) + '%';
+
 const low = num(CONFIG.price.min), high = num(CONFIG.price.max), long = CONFIG.months.max;
 
 // Почему нельзя посчитать. field: у какого поля показать.
@@ -37,6 +46,7 @@ export function reason(r) {
     case 'down-bad': return { field: 'down', text: 'Взнос: целое число рублей без минуса' };
     case 'down-high': return { field: 'down', text: 'Взнос больше стоимости товара' };
     case 'months-empty': return { field: 'months', text: 'Введите срок' };
+    case 'rate-bad': return { field: 'rate', text: 'Ставка: число от 0 до 99, можно 3,5' };
     default: return { field: 'months', text: `Срок: целое число месяцев, от 1 до ${long}` };
   }
 }

@@ -1,5 +1,5 @@
 // Память устройства: рассрочки, спонсоры, движения денег. При переходе на общую базу менять только этот файл.
-import { isDate } from './dates.js?v=131c1bff';
+import { isDate } from './dates.js?v=66199ff7';
 
 // Хранилище общее у живого сайта и пробы (один адрес github.io), поэтому у пробы ключи свои
 const TAIL = globalThis.location?.pathname.startsWith('/amina-proba/') ? '-proba' : '';
@@ -14,7 +14,7 @@ const text = (o, keys) => keys.every((k) => typeof o[k] === 'string');
 const all = (list, fn) => Array.isArray(list) && list.every((x) => x && typeof x === 'object' && fn(x)) && new Set(list.map((x) => x.id)).size === list.length;
 const ID = /^[\w-]{1,60}$/;
 const goodPay = (p) => ID.test(p.id) && num(p.sum) && p.sum > 0 && isDate(p.date) && typeof p.note === 'string';
-const sizes = (x) => ['price', 'down', 'months', 'payment', 'total'].every((k) => num(x[k]));
+const sizes = (x) => ['price', 'down', 'months', 'payment', 'total'].every((k) => num(x[k])) && (x.rate === undefined || (Number.isFinite(x.rate) && x.rate >= 0 && x.rate < 100)); // rate с 0.15.0
 const goodLog = (x) => typeof x.at === 'string' && isDate(x.at.slice(0, 10)) && typeof x.what === 'string'
   && [x.was, x.now].every((s) => s === undefined || (s && typeof s === 'object' && (s.date === undefined || isDate(s.date)) && (s.sum === undefined || num(s.sum)) && (s.price === undefined || sizes(s))))
   && (x.note === undefined || typeof x.note === 'string');
