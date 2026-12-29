@@ -1,14 +1,15 @@
 // Экран калькулятора: поля, режимы, кнопки. Расчёт в calc.js.
-import { CONFIG } from './config.js?v=fb417ad0';
-import { standard, individual } from './calc.js?v=fb417ad0';
-import { num, rub, term, monthsWord, parse, reason, clientText } from './text.js?v=fb417ad0';
-import { cardEvents } from './card.js?v=fb417ad0';
-import { drags } from './drag.js?v=fb417ad0';
-import { load, save } from './store.js?v=fb417ad0';
-import { newDeal } from './router.js?v=fb417ad0';
+import { CONFIG } from './config.js?v=44fa28e3';
+import { standard, individual } from './calc.js?v=44fa28e3';
+import { num, rub, term, monthsWord, parse, reason, clientText } from './text.js?v=44fa28e3';
+import { cardEvents } from './card.js?v=44fa28e3';
+import { drags } from './drag.js?v=44fa28e3';
+import { load, save } from './store.js?v=44fa28e3';
+import { newDeal } from './router.js?v=44fa28e3';
+import { applyTheme } from './prefs.js?v=44fa28e3';
 
 const $ = (s) => document.querySelector(s);
-const START = { mode: 'standard', price: '50000', down: '', months: '', own: false, theme: '' };
+const START = { mode: 'standard', price: '50000', down: '', months: '', own: false };
 const s = { ...START, ...load() };
 if (parse(s.months) > CONFIG.months.max) s.months = String(CONFIG.months.max); // старый расчёт на длинный срок
 // Ползунок: удобные границы для пальца. Точную цифру, и больше границы тоже, пишут в поле.
@@ -155,7 +156,7 @@ $('.modes').addEventListener('keydown', (e) => {
   if (!/^Arrow/.test(e.key)) return;
   e.preventDefault(); mode(s.mode === 'standard' ? 'individual' : 'standard'); $('.modes [aria-checked=true]').focus();
 });
-$('#reset').addEventListener('click', () => { Object.assign(s, START, { theme: s.theme }); draw(); });
+$('#reset').addEventListener('click', () => { Object.assign(s, START); draw(); });
 $('.hang').addEventListener('animationend', () => $('.hang').classList.remove('swing'));
 
 $('#copy').addEventListener('click', async () => {
@@ -174,22 +175,10 @@ $('#send').addEventListener('click', () => $('#ways').showModal());
 for (const id of ['ways-close', 'wa', 'shot']) $('#' + id).addEventListener('click', () => $('#ways').close());
 $('#new').addEventListener('click', () => { const r = compute(); if (r.ok) newDeal(r); });
 
-// Тема: как на устройстве, пока человек не выбрал сам
-const night = matchMedia('(prefers-color-scheme: dark)');
-function theme() {
-  const t = s.theme || (night.matches ? 'dark' : 'light');
-  document.documentElement.dataset.theme = t;
-  $('#theme').setAttribute('aria-label', t === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему');
-  $('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--page').trim();
-  return t;
-}
-$('#theme').addEventListener('click', () => { s.theme = theme() === 'dark' ? 'light' : 'dark'; theme(); save(s); });
-night.addEventListener('change', theme);
-
 cardEvents(compute);
 addEventListener('resize', fit);
 document.fonts.ready.then(fit);
-theme();
+applyTheme();
 draw();
 
 // Работа без сети: после первой загрузки отдаём службе список всех файлов страницы

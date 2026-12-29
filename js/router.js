@@ -1,38 +1,55 @@
 // Разделы и адреса экранов. Калькулятор живёт в index.html, остальные экраны рисуются в #view.
-import * as deals from './deals.js?v=fb417ad0';
-import { broken, head } from './screens/ui.js?v=fb417ad0';
-import { listScreen, rows } from './screens/list.js?v=fb417ad0';
-import { dealScreen } from './screens/deal.js?v=fb417ad0';
-import { blank, check, formScreen, fromDeal, typed } from './screens/form.js?v=fb417ad0';
+import { change, onOther, read } from './base.js?v=44fa28e3';
+import { today } from './dates.js?v=44fa28e3';
+import { build } from './deals.js?v=44fa28e3';
+import { totals } from './money.js?v=44fa28e3';
+import { actions, openCopy } from './actions.js?v=44fa28e3';
+import { toast } from './dialog.js?v=44fa28e3';
+import { broken } from './screens/ui.js?v=44fa28e3';
+import { listScreen, rows, totalsScreen } from './screens/list.js?v=44fa28e3';
+import { dealScreen, monthScreen } from './screens/deal.js?v=44fa28e3';
+import { cashScreen, fundScreen, fundsScreen } from './screens/money.js?v=44fa28e3';
+import { newsScreen, settingsScreen } from './screens/settings.js?v=44fa28e3';
+import { blank, check, formScreen, fromDeal, typed } from './screens/form.js?v=44fa28e3';
 
 const $ = (s) => document.querySelector(s);
-const sponsors = `${head('Спонсоры')}<div class="empty"><h2>Раздел ещё не готов</h2><p>Здесь будут спонсоры: сколько вложил каждый, какие рассрочки сделаны на его деньги и сколько он получает.</p></div>`;
+const view = $('#view');
 let draft = null;   // новая рассрочка: остаётся, если человек ушёл посмотреть другой раздел
 let edit = null;    // правка: { old, f }
-let find = '';
+const look = { find: '', tab: 'all', all: false };
 
 const route = () => location.hash.replace(/^#\/?/, '').split('/');
-const go = (hash) => { location.replace(hash); };
+const go = (hash) => { if (location.hash === hash) paint(); else location.replace(hash); };
+const deal = (s, id) => s.deals.find((d) => d.id === id);
+// Экран отдаёт разметку или пусто, если такой записи нет
+const SCREENS = {
+  rassrochki: ['left', (s) => listScreen(s, today(), look)],
+  itogi: ['left', (s) => totalsScreen(s, today())],
+  r: ['left', (s, id) => deal(s, id) && dealScreen(s, deal(s, id), today())],
+  m: ['left', (s, id, n) => deal(s, id) && Number(n) >= 1 && Number(n) <= deal(s, id).months && monthScreen(deal(s, id), Number(n), today())],
+  novaya: ['left', (s) => { draft ||= blank(); if (!s.sponsors.some((x) => x.id === draft.sponsor)) draft.sponsor = 'me'; return formScreen(s, draft); }],
+  izmenit: ['left', (s, id) => { const d = deal(s, id); if (!d) return ''; if (edit?.old.id !== id) edit = { old: d, f: fromDeal(d) }; return formScreen(s, edit.f, edit.old); }],
+  sponsory: ['right', (s) => fundsScreen(s, today())],
+  s: ['right', (s, id) => s.sponsors.some((x) => x.id === id) && fundScreen(s, id, today())],
+  kassa: ['right', (s) => cashScreen(s, today(), look.all)],
+  nastrojki: ['', settingsScreen],
+  novoe: ['', newsScreen],
+};
 
 function paint() {
-  const [name, id] = route(), view = $('#view'), calc = !['rassrochki', 'r', 'novaya', 'izmenit', 'sponsory'].includes(name);
+  const [name, ...args] = route(), calc = !Object.hasOwn(SCREENS, name);
   $('#calc').hidden = !calc; view.hidden = calc;
   document.body.dataset.view = calc ? 'calc' : name;
-  const tab = calc ? 'calc' : name === 'sponsory' ? 'sponsory' : 'rassrochki';
+  const tab = calc ? 'calc' : SCREENS[name][0];
   document.querySelectorAll('[data-tab]').forEach((a) => (a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   if (name !== 'izmenit') edit = null;
+  if (name !== 'kassa') look.all = false;
   if (calc) { view.innerHTML = ''; dispatchEvent(new Event('resize')); return; }
-  if (name === 'sponsory') { view.innerHTML = sponsors; return; }
-  let list;
-  try { list = deals.read(); } catch { view.innerHTML = broken; return; }
-  const one = list.find((d) => d.id === id);
-  if (name === 'novaya') view.innerHTML = formScreen(draft ||= blank());
-  else if (name === 'r' && one) view.innerHTML = dealScreen(one);
-  else if (name === 'izmenit' && one) { if (edit?.old.id !== id) edit = { old: one, f: fromDeal(one) }; view.innerHTML = formScreen(edit.f, edit.old); }
-  else if (name === 'rassrochki') view.innerHTML = listScreen(list, find);
-  else go('#/rassrochki');
+  let s;
+  try { s = read(); } catch { view.innerHTML = broken; return; }
+  const html = SCREENS[name][1](s, ...args);
+  if (html) view.innerHTML = html; else go('#/rassrochki');
 }
-const form = () => (route()[0] === 'izmenit' ? edit : { f: draft, old: null });
 
 // Из калькулятора: условия новые, имя и товар из черновика остаются
 export function newDeal(r) {
@@ -40,32 +57,43 @@ export function newDeal(r) {
   location.hash = '#/novaya';
 }
 
-const view = $('#view');
+const form = () => (route()[0] === 'izmenit' ? edit : { f: draft, old: null });
 view.addEventListener('input', (e) => {
-  if (e.target.id === 'find') { find = e.target.value; $('#deals').innerHTML = rows(deals.read(), find); return; }
-  if (e.target.name) { const x = form(); typed(x.f, e.target, x.old); }
+  if (e.target.id === 'find') { look.find = e.target.value; $('#deals').innerHTML = rows(totals(read(), today()), look); return; }
+  if (e.target.name) { const x = form(); typed(read(), x.f, e.target, x.old); }
 });
-const fail = (box) => { box.textContent = 'Не сохранилось: память устройства закрыта или заполнена.'; box.hidden = false; };
+view.addEventListener('change', async (e) => {
+  if (e.target.id !== 'copy-file' || !e.target.files[0]) return;
+  try { await openCopy(e.target.files[0]); } catch { toast('Не сохранилось: память устройства закрыта или заполнена'); }
+  paint();
+});
 view.addEventListener('submit', (e) => {
   e.preventDefault();
   const { f, old } = form();
   if (!check(f, old)) return;
-  const d = deals.build(f, old);
-  try { deals.put(d); } catch { fail($('#f-fail')); return; }
-  if (!old) { draft = null; find = ''; }
+  let d;
+  // Правим свежую запись: оплату могли добавить в другой вкладке
+  try { change((s) => { const i = old ? s.deals.findIndex((x) => x.id === old.id) : -1; d = build(f, s.deals[i] || old); if (i < 0) s.deals.push(d); else s.deals[i] = d; }); } catch {
+    $('#f-fail').textContent = 'Не сохранилось: память устройства закрыта или заполнена.'; $('#f-fail').hidden = false; return;
+  }
+  if (!old) { draft = null; look.find = ''; look.tab = 'all'; }
   go(`#/r/${d.id}`);
 });
-view.addEventListener('click', (e) => {
+view.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-do]');
   if (!b) return;
-  if (b.dataset.do === 'ask') $('#del').showModal();
-  if (b.dataset.do === 'keep') $('#del').close();
-  if (b.dataset.do === 'del') {
-    try { deals.remove(b.dataset.id); } catch { fail($('#del p')); return; }
-    go('#/rassrochki');
+  const what = b.dataset.do, at = location.hash;
+  if (what === 'tab') look.tab = b.dataset.tabId;
+  else if (what === 'all') look.all = true;
+  else {
+    try { const to = await actions[what]({ ...b.dataset }); if (to) { go(to); return; } } catch { toast('Не сохранилось: память устройства закрыта или заполнена'); }
   }
+  if (location.hash !== at) return;
+  // Экран на месте: прокрутка и кнопка под пальцем не прыгают
+  const y = scrollY, key = Object.entries(b.dataset).map(([k, v]) => `[data-${k.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase())}="${v}"]`).join('');
+  paint(); scrollTo(0, y); ($(`#view ${key}`) || $('#view h1'))?.focus({ preventScroll: true });
 });
-addEventListener('hashchange', () => { paint(); scrollTo(0, 0); $('#view h1')?.focus({ preventScroll: true }); });
+addEventListener('hashchange', () => { $('#ask').close(); paint(); scrollTo(0, 0); $('#view h1')?.focus({ preventScroll: true }); });
 // Другая вкладка изменила записи. Открытую форму не трогаем: человек печатает
-deals.onOther(() => { if (['rassrochki', 'r'].includes(route()[0])) paint(); });
+onOther(() => { if (!['novaya', 'izmenit'].includes(route()[0]) && !$('#ask').open) paint(); });
 paint();

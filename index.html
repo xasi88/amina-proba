@@ -10,15 +10,16 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="stylesheet" href="css/tokens.css?v=fb417ad0">
-<link rel="stylesheet" href="css/main.css?v=fb417ad0">
-<link rel="stylesheet" href="css/parts.css?v=fb417ad0">
-<link rel="stylesheet" href="css/deals.css?v=fb417ad0">
-<script>try{var t=JSON.parse(localStorage.getItem('amina-kalk-1')||'{}').theme;if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-<script type="module" src="js/app.js?v=fb417ad0"></script>
+<link rel="stylesheet" href="css/tokens.css?v=44fa28e3">
+<link rel="stylesheet" href="css/main.css?v=44fa28e3">
+<link rel="stylesheet" href="css/parts.css?v=44fa28e3">
+<link rel="stylesheet" href="css/deals.css?v=44fa28e3">
+<link rel="stylesheet" href="css/app.css?v=44fa28e3">
+<script>try{var g=function(k){return JSON.parse(localStorage.getItem(k)||'null')},t=(g('amina-prefs-1')||g('amina-kalk-1')||{}).theme;if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script type="module" src="js/app.js?v=44fa28e3"></script>
 </head>
 <body data-view="calc">
-<button class="icon" id="theme" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
+<a class="icon" id="gear" href="#/nastrojki" aria-label="Настройки"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2.500h4l.6 3 1.9 1.1 2.9-1 2 3.5-2.3 2v2.100l2.3 2-2 3.5-2.9-1-1.9 1.1-.6 3h-4l-.6-3-1.9-1.1-2.9 1-2-3.5 2.3-2v-2.100l-2.3-2 2-3.5 2.9 1L9.4 5.500z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
 <div id="calc">
 <header class="top">
   <h1>Амина калькулятор</h1>
@@ -48,9 +49,9 @@
 </div>
 <main id="view" hidden></main>
 <nav class="nav" aria-label="Разделы"><div>
-  <a href="#/rassrochki" data-tab="rassrochki"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10" fill="none" stroke="currentColor" stroke-width="2.4"/></svg><span>Рассрочки</span></a>
+  <a href="#/rassrochki" data-tab="left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10" fill="none" stroke="currentColor" stroke-width="2.4"/></svg><span>Рассрочки</span></a>
   <a href="#/" data-tab="calc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h14v20H5zM8.5 6.5h7M8.5 12h1.6M13.9 12h1.6M8.5 17h1.6M13.9 17h1.6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg><span>Калькулятор</span></a>
-  <a href="#/sponsory" data-tab="sponsory"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 21v-3.5L6 14h6l3.5 3.5V21M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M18.5 6v8M14.5 10h8" fill="none" stroke="currentColor" stroke-width="2.4"/></svg><span>Спонсоры</span></a>
+  <a href="#/sponsory" data-tab="right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 21v-3.5L6 14h6l3.5 3.5V21M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M18.5 6v8M14.5 10h8" fill="none" stroke="currentColor" stroke-width="2.4"/></svg><span>Спонсоры</span></a>
 </div></nav>
 <dialog id="ways" aria-labelledby="ways-h">
   <div class="card-top"><h2 id="ways-h" tabindex="-1" autofocus>Отправить расчёт</h2><button class="icon" id="ways-close" type="button" aria-label="Закрыть"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
@@ -63,6 +64,8 @@
   <img alt="" width="1080" height="1350">
   <div class="card-acts"><button class="btn" id="card-copy" type="button">Копировать</button><a class="btn" id="card-save">Сохранить</a><button class="btn main" id="card-send" type="button">Отправить</button></div>
 </dialog>
+<dialog id="ask" aria-labelledby="ask-h"></dialog>
+<p id="toast" role="status" hidden></p>
 <i class="light" hidden></i>
 </body>
 </html>

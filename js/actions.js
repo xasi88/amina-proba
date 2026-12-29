@@ -1,0 +1,130 @@
+// Действия кнопок (data-do). Меняют записи через base.change, экран перерисовывает router.
+import { ME, change, copyText, newId, parseCopy, read, restore } from './base.js?v=44fa28e3';
+import { iso, today, isDate } from './dates.js?v=44fa28e3';
+import { addPay, delPay, dueError, dueOf, editPay, moveDue, payErrors, status } from './pays.js?v=44fa28e3';
+import { KINDS, moveErrors, sponsor } from './money.js?v=44fa28e3';
+import { addPrimer, dropPrimer, hasPrimer } from './primer.js?v=44fa28e3';
+import { sheets, workbook } from './xlsx.js?v=44fa28e3';
+import { tel } from './deals.js?v=44fa28e3';
+import { rub } from './text.js?v=44fa28e3';
+import { ask, toast } from './dialog.js?v=44fa28e3';
+import { ding, prefs, setPref } from './prefs.js?v=44fa28e3';
+
+const now = () => { const d = new Date(); return `${iso(d)}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+const deal = (s, id) => s.deals.find((d) => d.id === id);
+const note = (label = 'Комментарий, можно пусто') => ({ id: 'note', label, type: 'text', value: '' });
+
+function download(name, data, type) {
+  const url = URL.createObjectURL(new Blob([data], { type }));
+  const a = Object.assign(document.createElement('a'), { href: url, download: name });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+const pastMove = (text) => ({ invest: 'Вложение', payout: 'Выплата дохода', back: 'Возврат вложенного', out: 'Расход' })[text];
+
+export const actions = {
+  async pay({ id }) {
+    const d = deal(read(), id), s = status(d, today()), sum = s.open.left;
+    const v = await ask({ title: 'Сколько принёс', text: `${d.name}, осталось ${rub(s.left)}`, ok: 'Записать', check: (x) => payErrors(d, x, today()),
+      fields: [{ id: 'sum', label: 'Сумма, ₽', type: 'money', value: sum }, { id: 'date', label: 'Когда', type: 'date', value: today() }, note()] });
+    if (!v) return;
+    change((b) => addPay(deal(b, id), { id: newId(), ...v }, now()));
+    ding();
+    const left = status(deal(read(), id), today()).left;
+    toast(left ? `Записано: ${rub(v.sum)}. Осталось ${rub(left)}` : `Записано: ${rub(v.sum)}. Выплатил всё`);
+  },
+  async editpay({ id, pay }) {
+    const d = deal(read(), id), p = d.pays.find((x) => x.id === pay);
+    const v = await ask({ title: 'Изменить оплату', text: 'Чтобы удалить оплату, поставьте сумму 0.', check: (x) => (x.sum === 0 ? {} : payErrors(d, x, today(), pay)),
+      fields: [{ id: 'sum', label: 'Сумма, ₽', type: 'money', value: p.sum }, { id: 'date', label: 'Когда', type: 'date', value: p.date }, note('Причина, можно пусто')] });
+    if (!v) return;
+    if (v.sum === 0 && !(await ask({ title: 'Удалить оплату?', text: `${rub(p.sum)}. Запись об этом останется в истории.`, ok: 'Удалить', no: 'Оставить', danger: true }))) return;
+    change((b) => (v.sum === 0 ? delPay(deal(b, id), pay, v.note, now()) : editPay(deal(b, id), pay, v, now())));
+    toast(v.sum === 0 ? 'Оплата удалена' : 'Изменено');
+  },
+  async due({ id, n }) {
+    const d = deal(read(), id), k = Number(n);
+    const v = await ask({ title: 'Перенести срок', text: 'До новой даты просрочки не будет.', check: (x) => { const e = dueError(d, k, x.date); return e ? { date: e } : {}; },
+      fields: [{ id: 'date', label: 'Новый срок', type: 'date', value: dueOf(d, k) }, note('Причина, можно пусто')] });
+    if (!v) return;
+    change((b) => moveDue(deal(b, id), k, v.date, v.note, now()));
+    toast('Срок перенесён');
+  },
+  async drop({ id }) {
+    const d = deal(read(), id);
+    if (!(await ask({ title: 'Удалить рассрочку?', text: `${d.name}, ${d.goods}. Удалятся и все её оплаты. Вернуть запись будет нельзя.`, ok: 'Удалить', no: 'Оставить', danger: true }))) return;
+    change((b) => { b.deals = b.deals.filter((x) => x.id !== id); });
+    return '#/rassrochki';
+  },
+  'fund-new': () => fund(null),
+  'fund-edit': ({ id }) => fund(id),
+  async 'fund-drop'({ id }) {
+    const s = read(), who = s.sponsors.find((x) => x.id === id), used = [...s.deals, ...s.moves].some((x) => x.sponsor === id);
+    if (used) { await ask({ title: 'Удалить нельзя', text: `У спонсора «${who.name}» есть рассрочки или движения денег. Без них касса не сойдётся.`, ok: 'Понятно', no: 'Закрыть' }); return; }
+    if (!(await ask({ title: 'Удалить спонсора?', text: `${who.name}. Рассрочек и денег у него нет.`, ok: 'Удалить', no: 'Оставить', danger: true }))) return;
+    change((b) => { b.sponsors = b.sponsors.filter((x) => x.id !== id); });
+    return '#/sponsory';
+  },
+  async move({ kind, id }) {
+    const s = read(), x = sponsor(s, id, today());
+    const text = kind === 'payout' ? `Заработано и не выплачено: ${rub(x.due)}` : kind === 'back' ? `Сейчас вложено: ${rub(x.work)}` : '';
+    const v = await ask({ title: `${pastMove(kind)}${kind === 'out' ? '' : `: ${x.who.name}`}`, text, ok: 'Записать', check: (y) => moveErrors(s, { ...y, sponsor: id }, kind, today()),
+      fields: [{ id: 'sum', label: 'Сумма, ₽', type: 'money', value: kind === 'payout' && x.due && id !== ME ? x.due : '' }, { id: 'date', label: 'Когда', type: 'date', value: today() }, note(kind === 'out' ? 'На что' : undefined)] });
+    if (!v) return;
+    change((b) => { b.moves.push({ id: newId(), kind, sponsor: id, ...v }); });
+    toast(`Записано: ${rub(v.sum)}`);
+  },
+  async editmove({ id }) {
+    const s = read(), m = s.moves.find((x) => x.id === id);
+    const v = await ask({ title: KINDS[m.kind].name, text: 'Чтобы удалить запись, поставьте сумму 0.', check: (x) => (x.sum === 0 ? {} : moveErrors({ ...s, moves: s.moves.filter((y) => y !== m) }, { ...x, sponsor: m.sponsor }, m.kind, today())),
+      fields: [{ id: 'sum', label: 'Сумма, ₽', type: 'money', value: m.sum }, { id: 'date', label: 'Когда', type: 'date', value: m.date }, { ...note(m.kind === 'out' ? 'На что' : undefined), value: m.note }] });
+    if (!v) return;
+    if (v.sum === 0 && !(await ask({ title: 'Удалить запись?', text: `${KINDS[m.kind].name}, ${rub(m.sum)}. Вернуть будет нельзя.`, ok: 'Удалить', no: 'Оставить', danger: true }))) return;
+    change((b) => { if (v.sum === 0) b.moves = b.moves.filter((x) => x.id !== id); else Object.assign(b.moves.find((x) => x.id === id), v); });
+    toast(v.sum === 0 ? 'Удалено' : 'Изменено');
+  },
+  theme({ v }) { setPref('theme', v); },
+  sound() { setPref('sound', !prefs().sound); ding(); },
+  'copy-out'() { download(`amina-${today()}.json`, copyText(), 'application/json'); toast('Копия сохранена в загрузки'); },
+  'copy-in'() { document.querySelector('#copy-file').click(); },
+  excel() { download(`amina-${today()}.xlsx`, workbook(sheets(read(), today())), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); toast('Таблица сохранена в загрузки'); },
+  'primer-on'() { change((b) => { if (!hasPrimer(b)) addPrimer(b, today()); }); return '#/rassrochki'; },
+  async 'primer-off'() {
+    if (!(await ask({ title: 'Убрать примеры?', text: 'Удалятся выдуманные люди и всё, что вы в них меняли. Ваши записи останутся.', ok: 'Убрать', no: 'Оставить', danger: true }))) return;
+    change(dropPrimer);
+  },
+};
+
+async function fund(id) {
+  const s = read(), x = s.sponsors.find((y) => y.id === id);
+  const v = await ask({ title: x ? 'Изменить спонсора' : 'Новый спонсор', text: x ? 'Новая доля пересчитает доход по всем его рассрочкам.' : '', ok: x ? 'Сохранить' : 'Добавить',
+    fields: [{ id: 'name', label: 'Имя', type: 'text', value: x?.name }, { id: 'phone', label: 'Телефон, можно позже', type: 'tel', value: x?.phone },
+      ...(x ? [] : [{ id: 'sum', label: 'Сколько вложил, ₽, можно позже', type: 'money', value: '' }]),
+      { id: 'share', label: 'Его доля дохода, %', type: 'int', value: x?.share ?? 50 }, { id: 'start', label: 'Договор на год с', type: 'date', value: x?.start || today() }],
+    check: (y) => {
+      const e = {};
+      if (!y.name) e.name = 'Напишите имя';
+      else if (s.sponsors.some((z) => z.id !== id && z.name.toLowerCase() === y.name.toLowerCase())) e.name = 'Такое имя уже есть';
+      if (y.phone && !tel(y.phone)) e.phone = 'Проверьте номер телефона';
+      if (!x && Number.isNaN(y.sum)) e.sum = 'Целое число рублей';
+      if (!Number.isInteger(y.share) || y.share > 100) e.share = 'От 0 до 100';
+      if (!isDate(y.start)) e.start = 'Поставьте дату';
+      else if (!x && y.sum && y.start > today()) e.start = 'Деньги уже внёс, а дата ещё не наступила';
+      return e;
+    } });
+  if (!v) return;
+  const { sum, ...rest } = v, next = id || newId();
+  change((b) => {
+    if (id) Object.assign(b.sponsors.find((y) => y.id === id), rest); else b.sponsors.push({ id: next, ...rest });
+    if (sum) b.moves.push({ id: newId(), kind: 'invest', sum, date: rest.start, note: '', sponsor: next });
+  });
+  return `#/s/${next}`;
+}
+
+// Файл с копией: показать, что внутри, и только потом заменить
+export async function openCopy(file) {
+  const s = file.size < 2e7 ? parseCopy(await file.text()) : null;
+  if (!s) { await ask({ title: 'Копия не открылась', text: 'Это не копия «Амины» или файл повреждён. Записи на устройстве не изменились.', ok: 'Понятно', no: 'Закрыть' }); return; }
+  const was = read();
+  if (!(await ask({ title: 'Заменить записи?', text: `В копии рассрочек: ${s.deals.length}, спонсоров: ${s.sponsors.length - 1}. Сейчас на устройстве рассрочек: ${was.deals.length}. Они заменятся, вернуть будет нельзя.`, ok: 'Заменить', no: 'Оставить', danger: true }))) return;
+  restore(s); toast('Копия открыта');
+}

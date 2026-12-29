@@ -1,0 +1,59 @@
+// Память устройства: рассрочки, спонсоры, движения денег. При переходе на общую базу менять только этот файл.
+import { isDate } from './dates.js?v=44fa28e3';
+
+// Хранилище общее у живого сайта и пробы (один адрес github.io), поэтому у пробы ключи свои
+const TAIL = globalThis.location?.pathname.startsWith('/amina-proba/') ? '-proba' : '';
+const KEY = 'amina-base-1' + TAIL;
+const OLD = 'amina-deals-1' + TAIL; // версия 0.6.0: только список рассрочек
+export const ME = 'me';
+export const newId = () => globalThis.crypto.randomUUID();
+export const empty = () => ({ v: 1, deals: [], sponsors: [{ id: ME, name: 'Мои деньги', phone: '', share: 100, start: '' }], moves: [] });
+
+const num = (x) => Number.isSafeInteger(x) && x >= 0;
+const text = (o, keys) => keys.every((k) => typeof o[k] === 'string');
+const all = (list, fn) => Array.isArray(list) && list.every((x) => x && typeof x === 'object' && fn(x)) && new Set(list.map((x) => x.id)).size === list.length;
+const ID = /^[\w-]{1,60}$/;
+const goodPay = (p) => ID.test(p.id) && num(p.sum) && p.sum > 0 && isDate(p.date) && typeof p.note === 'string';
+const sizes = (x) => ['price', 'down', 'months', 'payment', 'total'].every((k) => num(x[k]));
+const goodLog = (x) => typeof x.at === 'string' && isDate(x.at.slice(0, 10)) && typeof x.what === 'string'
+  && [x.was, x.now].every((s) => s === undefined || (s && typeof s === 'object' && (s.date === undefined || isDate(s.date)) && (s.sum === undefined || num(s.sum)) && (s.price === undefined || sizes(s))))
+  && (x.note === undefined || typeof x.note === 'string');
+const goodDeal = (d) => ID.test(d.id) && text(d, ['name', 'phone', 'goods', 'made', 'sponsor']) && isDate(d.date) && sizes(d) && d.months > 0 && d.months <= 60
+  && d.total === d.down + d.payment * d.months && d.total > 0 && all(d.pays, goodPay) && Array.isArray(d.log) && d.log.every((x) => x && goodLog(x))
+  && d.dues && typeof d.dues === 'object' && Object.entries(d.dues).every(([n, x]) => n >= 1 && n <= d.months && isDate(x));
+const goodSponsor = (s) => ID.test(s.id) && text(s, ['name', 'phone', 'start']) && num(s.share) && s.share <= 100 && (s.id === ME || isDate(s.start));
+const goodMove = (m) => ID.test(m.id) && ['invest', 'payout', 'back', 'out'].includes(m.kind) && num(m.sum) && m.sum > 0 && isDate(m.date) && text(m, ['note', 'sponsor']);
+export function good(s) {
+  if (!s || s.v !== 1 || !all(s.deals, goodDeal) || !all(s.sponsors, goodSponsor) || !all(s.moves, goodMove)) return false;
+  const ids = new Set(s.sponsors.map((x) => x.id));
+  return ids.has(ME) && [...s.deals, ...s.moves].every((x) => ids.has(x.sponsor));
+}
+
+// Записи версии 0.6.0: оплат и спонсоров тогда не было. Старый ключ не трогаем
+function upgrade(raw) {
+  const s = empty();
+  s.deals = JSON.parse(raw).map((d) => ({ ...d, sponsor: ME, pays: [], dues: {}, log: d.log.map((x) => ({ ...x, what: 'terms' })) }));
+  return s;
+}
+// Не читается: бросаем ошибку, чтобы новая запись не стёрла прежние
+export function read() {
+  const raw = localStorage.getItem(KEY), old = raw === null ? localStorage.getItem(OLD) : null;
+  const s = raw !== null ? JSON.parse(raw) : old !== null ? upgrade(old) : empty();
+  if (!good(s)) throw new Error('Записи повреждены');
+  return s;
+}
+// Перед записью читаем заново: приложение может быть открыто в двух вкладках. fn меняет состояние на месте
+export function change(fn) {
+  const s = read();
+  fn(s);
+  if (!good(s)) throw new Error('Неверная запись');
+  localStorage.setItem(KEY, JSON.stringify(s));
+}
+export const onOther = (fn) => addEventListener('storage', (e) => { if (e.key === KEY || e.key === null) fn(); });
+
+// Копия в файл и обратно
+export const copyText = () => JSON.stringify({ app: 'amina', ...read() }, null, 1);
+export function parseCopy(raw) {
+  try { const { app, ...s } = JSON.parse(raw); return app === 'amina' && good(s) ? s : null; } catch { return null; }
+}
+export const restore = (s) => { if (!good(s)) throw new Error('Неверная копия'); localStorage.setItem(KEY, JSON.stringify(s)); };

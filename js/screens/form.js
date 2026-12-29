@@ -1,9 +1,11 @@
 // Новая рассрочка и правка: данные клиента, товар, условия. Платёж считается сразу.
-import { num, parse, rub, term } from '../text.js?v=fb417ad0';
-import { errors, terms, today } from '../deals.js?v=fb417ad0';
-import { esc, head } from './ui.js?v=fb417ad0';
+import { rub, term } from '../text.js?v=44fa28e3';
+import { errors, terms } from '../deals.js?v=44fa28e3';
+import { today } from '../dates.js?v=44fa28e3';
+import { ME } from '../base.js?v=44fa28e3';
+import { sponsor } from '../money.js?v=44fa28e3';
+import { esc, grouped, head, pretty } from './ui.js?v=44fa28e3';
 
-const pretty = (raw) => { const v = parse(raw); return v === null || Number.isNaN(v) ? raw : num(v); };
 const FIELDS = [
   ['name', 'Имя клиента', 'autocomplete="off" autocapitalize="words" maxlength="80"'],
   ['phone', 'Телефон, можно позже', 'type="tel" inputmode="tel" autocomplete="off" maxlength="24"'],
@@ -12,7 +14,7 @@ const FIELDS = [
 ];
 const TERMS = [['price', 'Стоимость товара, ₽', 16], ['down', 'Первый взнос, ₽', 16], ['months', 'Срок, месяцев', 6]];
 
-export const blank = () => ({ name: '', phone: '', goods: '', date: today(), price: '', down: '', months: '' });
+export const blank = () => ({ name: '', phone: '', goods: '', date: today(), price: '', down: '', months: '', sponsor: ME });
 export const fromDeal = (d) => Object.fromEntries(Object.keys(blank()).map((k) => [k, String(d[k])]));
 
 const field = (f, id, label, attrs) => `<div class="put" data-put="${id}"><label for="f-${id}">${label}</label><input id="f-${id}" name="${id}" ${attrs} value="${esc(f[id])}" aria-describedby="e-${id}"><p class="why" id="e-${id}" role="alert" hidden></p></div>`;
@@ -23,10 +25,18 @@ export function price(f, old) {
     : `<p class="stop">Расчёт недоступен</p><p>${t.text}</p>`;
 }
 
-export function formScreen(f, old = null) {
+// Хватает ли свободных денег. Только предупреждаем: решает человек
+export function enough(s, f, old) {
+  const t = terms(f, old), x = sponsor(s, f.sponsor, today());
+  const free = x.free + (old?.sponsor === f.sponsor ? old.price - old.down : 0), need = t.ok ? t.price - t.down : 0;
+  return need > free ? `Свободно ${rub(Math.max(0, free))}, а нужно ${rub(need)}. Сохранить всё равно можно.` : `Свободно ${rub(free)}`;
+}
+const chooser = (s, f, old) => `<div class="put" data-put="sponsor"><label for="f-sponsor">На чьи деньги</label><select id="f-sponsor" name="sponsor">${s.sponsors.map((x) => `<option value="${x.id}"${x.id === f.sponsor ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select><p class="hint" id="f-free">${enough(s, f, old)}</p><p class="why" hidden></p></div>`;
+
+export function formScreen(s, f, old = null) {
   return `${head(old ? 'Изменить рассрочку' : 'Новая рассрочка', old ? `#/r/${old.id}` : '#/')}
     <form id="form" class="two" novalidate><div>
-      <h2>Клиент и товар</h2>${FIELDS.map((x) => field(f, ...x)).join('')}
+      <h2>Клиент и товар</h2>${FIELDS.map((x) => field(f, ...x)).join('')}${chooser(s, f, old)}
     </div><div>
       <h2>Условия</h2>${TERMS.map(([id, label, n]) => field({ [id]: pretty(f[id]) }, id, label, `inputmode="numeric" autocomplete="off" maxlength="${n}"`)).join('')}
       <section class="tag flat" id="f-tag" aria-live="polite">${price(f, old)}</section>
@@ -36,24 +46,18 @@ export function formScreen(f, old = null) {
 }
 
 // Черновик и экран идут вместе: ввод меняет черновик, ценник пересчитывается сразу
-export function typed(f, input, old) {
-  if (TERMS.some(([id]) => id === input.name)) {
-    const right = input.value.slice(input.selectionEnd).replace(/\D/g, '').length, next = pretty(input.value);
-    if (next !== input.value) {
-      input.value = next;
-      let i = next.length;
-      for (let k = right; k > 0 && i > 0; i--) if (/\d/.test(next[i - 1])) k--;
-      input.setSelectionRange(i, i);
-    }
-    f[input.name] = input.value.replace(/\s/g, '');
-    document.querySelector('#f-tag').innerHTML = price(f, old);
-  } else f[input.name] = input.value;
+export function typed(s, f, input, old) {
+  const cond = TERMS.some(([id]) => id === input.name);
+  if (cond) grouped(input);
+  f[input.name] = cond ? input.value.replace(/\s/g, '') : input.value;
+  if (cond) document.querySelector('#f-tag').innerHTML = price(f, old);
+  if (cond || input.name === 'sponsor') document.querySelector('#f-free').textContent = enough(s, f, old);
   why(input.name, '');
 }
 function why(id, text) {
   const box = document.querySelector(`[data-put=${id}]`), p = box.querySelector('.why');
   box.classList.toggle('err', !!text);
-  box.querySelector('input').setAttribute('aria-invalid', !!text);
+  box.querySelector('input, select').setAttribute('aria-invalid', !!text);
   p.textContent = text; p.hidden = !text;
 }
 // Показать все ошибки, встать на первую. true: можно сохранять
