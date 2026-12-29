@@ -1,5 +1,5 @@
 // Числа, слова и готовые тексты.
-import { CONFIG } from './config.js?v=175703df';
+import { CONFIG } from './config.js?v=878e52b9';
 
 const NB = '\u00a0';
 export const num = (x) => {
@@ -32,7 +32,7 @@ export function parseRate(raw) {
 export const rateText = (x) => String(Math.round(x * 100) / 100).replace('.', ',');
 export const percent = (x) => rateText(x) + '%';
 
-const low = num(CONFIG.price.min), high = num(CONFIG.price.max), long = CONFIG.months.max;
+const low = num(CONFIG.price.min), high = num(CONFIG.price.max);
 
 // Почему нельзя посчитать. field: у какого поля показать.
 export function reason(r) {
@@ -41,14 +41,12 @@ export function reason(r) {
     case 'price-bad': return { field: 'price', text: 'Стоимость: целое число рублей без минуса' };
     case 'price-low': return { field: 'price', text: `Стоимость товара от ${low}${NB}₽` };
     case 'price-high': return { field: 'price', text: `Стоимость товара до ${high}${NB}₽` };
-    case 'rest-low': return { field: 'price', text: `Остаток меньше ${num(CONFIG.rest.minStandard)}${NB}₽` };
     case 'down-empty': return { field: 'down', text: 'Введите взнос. Без взноса: 0' };
     case 'down-bad': return { field: 'down', text: 'Взнос: целое число рублей без минуса' };
     case 'down-high': return { field: 'down', text: 'Взнос больше стоимости товара' };
     case 'months-empty': return { field: 'months', text: 'Введите срок' };
-    case 'term-bad': return { field: 'months', text: `Срок: от ${CONFIG.months.min} до ${term(long)}` };
     case 'rate-bad': return { field: 'rate', text: 'Ставка: число от 0 до 99, можно 3,5' };
-    default: return { field: 'months', text: `Срок: целое число месяцев, от 1 до ${long}` };
+    default: return { field: 'months', text: `Срок: от ${CONFIG.months.min} до ${term(CONFIG.months.max)}` };
   }
 }
 

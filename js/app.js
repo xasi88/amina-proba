@@ -1,21 +1,21 @@
-// Экран калькулятора: поля, режимы, кнопки. Расчёт в calc.js.
-import { CONFIG } from './config.js?v=175703df';
-import { standard, standardMonths, individual } from './calc.js?v=175703df';
-import { num, rub, term, monthsWord, parse, parseRate, percent, rateText, reason, clientText, waLink } from './text.js?v=175703df';
-import { cardEvents } from './card.js?v=175703df';
-import { drags } from './drag.js?v=175703df';
-import { load, save } from './store.js?v=175703df';
-import { newDeal } from './router.js?v=175703df';
-import { applyTheme } from './prefs.js?v=175703df';
+// Экран калькулятора: поля, кнопки. Расчёт в calc.js.
+import { CONFIG } from './config.js?v=878e52b9';
+import { calculate, downOf } from './calc.js?v=878e52b9';
+import { num, rub, term, monthsWord, parse, parseRate, percent, rateText, reason, clientText, waLink } from './text.js?v=878e52b9';
+import { cardEvents } from './card.js?v=878e52b9';
+import { drags } from './drag.js?v=878e52b9';
+import { load, save } from './store.js?v=878e52b9';
+import { newDeal } from './router.js?v=878e52b9';
+import { applyTheme } from './prefs.js?v=878e52b9';
 
 const $ = (s) => document.querySelector(s);
-const START = { mode: 'standard', price: '50000', down: '', months: '', rate: rateText(CONFIG.rate), term: '', own: false }; // term: срок, выбранный в стандартном режиме, пусто: из таблицы;
-const s = { ...START, ...load() };
-if (parse(s.months) > CONFIG.months.max) s.months = String(CONFIG.months.max); // старый расчёт на длинный срок
+const start = (price) => ({ price, down: String(downOf(parse(price) || 0)), months: String(CONFIG.months.start), rate: rateText(CONFIG.rate) });
+const saved = load();
+const s = { ...start(saved.price ?? '50000'), ...saved };
 // Ползунок: удобные границы для пальца. Точную цифру, и больше границы тоже, пишут в поле.
 // У цены три равных участка: до 100 тысяч шаг 1 000, до миллиона 10 000, дальше 100 000. Так палец попадает в любую цену.
 const ZONES = [[CONFIG.price.min, 1000, 94], [100000, 10000, 90], [1000000, 100000, 90]];
-const priceAt = (pos) => { for (const [from, step, n] of ZONES) { if (pos <= n) return from + pos * step; pos -= n; } return CONFIG.price.max; };
+const priceAt = (pos) => { for (const [from, step, n] of ZONES) { if (pos <= n) return from + pos * step; pos -= n; } return CONFIG.price.slide; };
 const posOf = (v) => { let sum = 0; for (const [from, step, n] of ZONES) { if (v <= from + step * n) return sum + Math.max(0, Math.round((v - from) / step)); sum += n; } return sum; };
 const stepOf = (f, d = 0) => {
   if (f === 'months') return 1;
@@ -26,7 +26,7 @@ const stepOf = (f, d = 0) => {
 const SLIDE = {
   price: { min: 0, max: 274, step: 1, less: 'Дешевле', more: 'Дороже' },
   down: { min: 0, max: 100000, step: 500, less: 'Взнос меньше', more: 'Взнос больше' },
-  months: { min: 1, max: CONFIG.months.max, step: 1, less: 'Меньше на месяц', more: 'Больше на месяц' },
+  months: { min: CONFIG.months.min, max: CONFIG.months.max, step: 1, less: 'Меньше на месяц', more: 'Больше на месяц' },
 };
 const FIELDS = Object.keys(SLIDE);
 let last = '';
@@ -41,20 +41,12 @@ for (const f of FIELDS) {
 
 const slideStep = (f) => (f === 'down' ? stepOf(f) : SLIDE[f].step);
 const val = (f) => parse(s[f]);
-const compute = () => (s.mode === 'standard' ? standard(val('price'), parse(s.term)) : individual(val('price'), val('down'), val('months'), parseRate(s.rate) ?? CONFIG.rate));
-const stdTerms = (p) => { const r = standard(p, parse(s.term)); return r.ok ? r : standard(p); };
-// Срок на экране: в стандартном режиме выбранный или из таблицы
-const termNow = () => (s.mode === 'individual' ? val('months') : parse(s.term) || compute().months || 0);
-const minMonths = () => (s.mode === 'individual' ? 1 : CONFIG.months.min);
+const compute = () => calculate(val('price'), val('down'), val('months'), parseRate(s.rate) ?? CONFIG.rate);
 const pretty = (raw) => { const v = parse(raw); return v === null || Number.isNaN(v) ? raw : num(v); };
 
-// Первый вход в индивидуальный режим: начинаем со стандартных условий. Свои цифры человека потом не трогаем.
-function seed() {
-  if (s.own) return;
-  const p = val('price'), r = stdTerms(p);
-  s.down = String(r.ok ? r.down : 0);
-  s.months = String(r.ok ? r.months : 8);
-}
+// Кнопки быстрого выбора: взнос в процентах, срок с платежом
+$('[data-field=down]').insertAdjacentHTML('beforeend', `<div class="quick">${CONFIG.down.quick.map((p) => `<button type="button" data-pct="${p}" aria-label="Взнос ${p}%">${p}%</button>`).join('')}</div>`);
+$('[data-field=months]').insertAdjacentHTML('beforeend', `<div class="quick tall">${CONFIG.months.quick.map((m) => `<button type="button" data-term="${m}">${m} мес<b></b></button>`).join('')}</div>`);
 
 // Длинная сумма становится мельче, чтобы влезть в ценник
 function fit() {
@@ -64,9 +56,11 @@ function fit() {
   if (b.scrollWidth > b.clientWidth) b.style.fontSize = Math.floor((parseFloat(getComputedStyle(b).fontSize) * b.clientWidth) / b.scrollWidth) + 'px';
 }
 
+const tenth = (x) => percent(Math.round(x * 10) / 10);
+
 function drawTag(r, why) {
   $('#tag').innerHTML = r.ok
-    ? `<p>Платёж в месяц</p><div class="big">${rub(r.payment)}</div><div class="sum"><span>${term(r.months)}</span><span>Всего ${rub(r.total)}</span></div><div class="sum more"><span>Наценка ${percent(Math.round(r.percent * 10) / 10)}</span><span>${rub(r.markup)}</span></div>`
+    ? `<p>Платёж в месяц</p><div class="big">${rub(r.payment)}</div><div class="sum"><span>${term(r.months)}</span><span>Всего ${rub(r.total)}</span></div><div class="sum more"><span>Наценка ${tenth(r.percent)}<em> (${tenth(r.monthPercent)} в мес)</em></span><span>${rub(r.markup)}</span></div>`
     : `<p class="stop">Расчёт недоступен</p><p>${why.text}</p>`;
   fit();
   const key = r.ok ? String(r.payment) : 'no';
@@ -76,42 +70,40 @@ function drawTag(r, why) {
 }
 
 function drawFields(r, why) {
-  const own = s.mode === 'individual';
-  const shown = own ? s : { price: s.price, down: r.down >= 0 ? String(r.down) : '', months: s.term || (r.ok ? String(r.months) : '') };
   for (const f of FIELDS) {
-    const box = $(`[data-field=${f}]`), input = $('#' + f), range = $('#r-' + f), free = own || f !== 'down';
-    if (document.activeElement !== input || !free) input.value = pretty(shown[f]);
-    input.readOnly = !free;
-    input.tabIndex = free ? 0 : -1;
-    box.querySelector('.box').classList.toggle('fixed', !free);
-    box.querySelector('.slide').hidden = !free;
+    const box = $(`[data-field=${f}]`), input = $('#' + f), range = $('#r-' + f);
+    if (document.activeElement !== input) input.value = pretty(s[f]);
     const bad = why?.field === f, p = box.querySelector('.why');
     box.classList.toggle('err', bad);
     input.setAttribute('aria-invalid', bad);
     p.hidden = !bad;
     if (p.textContent !== (bad ? why.text : '')) p.textContent = bad ? why.text : '';
-    if (f === 'months') range.min = minMonths();
     if (f === 'down') range.max = val('price') > 0 ? val('price') : SLIDE.down.max;
-    const v = parse(shown[f]) || 0;
+    const v = val(f) || 0;
     range.setAttribute('aria-valuetext', f === 'months' ? term(v) : rub(v));
     if (f === held) continue;
     range.step = slideStep(f);
     range.value = f === 'price' ? posOf(v) : v;
     range.style.setProperty('--p', ((range.value - range.min) / (range.max - range.min || 1)) * 100 + '%');
   }
-  $('[data-field=months] .box i').textContent = parse(shown.months) > 0 ? monthsWord(parse(shown.months)) : 'мес';
-  // Подсказка стоит у срока, под полями в индивидуальном режиме место процента (Т-112)
-  const best = !r.ok ? 0 : own ? r.hint : standardMonths(r.rest), h = best !== r.months ? best : 0, tip = $('#advice');
-  tip.hidden = !h; tip.dataset.hint = h || '';
-  tip.textContent = h ? `Совет: ${h}\u00a0мес` : '';
-  drawRate(own, why);
+  $('[data-field=months] .box i').textContent = val('months') > 0 ? monthsWord(val('months')) : 'мес';
+  drawQuick(r);
+  drawRate(why);
 }
 
-// Процент под клиента: только в индивидуальном режиме. Обычный стоит сам
-function drawRate(own, why) {
+function drawQuick(r) {
+  const p = val('price'), good = p >= CONFIG.price.min && p <= CONFIG.price.max;
+  for (const b of document.querySelectorAll('[data-pct]')) { b.disabled = !good; b.setAttribute('aria-pressed', good && downOf(p, Number(b.dataset.pct)) === val('down')); }
+  for (const b of document.querySelectorAll('[data-term]')) {
+    const m = Number(b.dataset.term), x = calculate(p, val('down'), m, parseRate(s.rate) ?? CONFIG.rate);
+    b.setAttribute('aria-pressed', m === val('months'));
+    b.lastElementChild.textContent = x.ok ? rub(x.payment) : '';
+  }
+}
+
+// Процент под клиента (Т-112). Обычный стоит сам
+function drawRate(why) {
   const box = $('[data-rate]'), input = $('#rate'), p = $('#rate-why'), bad = why?.field === 'rate';
-  $('#hint').hidden = own;
-  for (const e of [box.querySelector('label'), box.querySelector('.box')]) e.hidden = !own;
   if (document.activeElement !== input) input.value = s.rate;
   box.classList.toggle('err', bad);
   input.setAttribute('aria-invalid', bad);
@@ -121,7 +113,6 @@ function drawRate(own, why) {
 
 function draw() {
   const r = compute(), why = r.ok ? null : reason(r);
-  document.querySelectorAll('[data-mode]').forEach((b) => { b.setAttribute('aria-checked', b.dataset.mode === s.mode); b.tabIndex = b.dataset.mode === s.mode ? 0 : -1; });
   drawFields(r, why); drawTag(r, why);
   for (const id of ['copy', 'shot', 'send', 'new']) $('#' + id).disabled = !r.ok || (id === 'new' && r.rest === 0);
   const wa = $('#wa');
@@ -131,9 +122,10 @@ function draw() {
 }
 
 function set(f, v) {
-  if (f === 'months' && s.mode === 'standard') { s.term = String(v); draw(); return; }
+  // Новая цена: взнос снова 25%, как в образце
+  const p = f === 'price' ? parse(v) : 0;
+  if (p > 0 && p !== val('price')) s.down = String(downOf(p));
   s[f] = String(v);
-  if (f !== 'price') s.own = true;
   draw();
 }
 
@@ -163,26 +155,20 @@ $('#rate').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.
 
 drags(document, (f, v, on) => { held = on ? f : ''; set(f, f === 'price' ? priceAt(v) : v); }, () => { held = ''; draw(); });
 
-function mode(m) { if (m === s.mode) return; s.mode = m; if (m === 'individual') seed(); draw(); }
-
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
-  if (b.dataset.mode) mode(b.dataset.mode);
-  if (b.dataset.hint) set('months', s.mode === 'standard' ? '' : b.dataset.hint);
+  if (b.dataset.pct) set('down', downOf(val('price'), Number(b.dataset.pct)));
+  if (b.dataset.term) set('months', b.dataset.term);
   if (b.dataset.step) {
-    const f = b.dataset.step, d = Number(b.dataset.dir), v = (f === 'months' ? termNow() : val(f)) || 0, step = stepOf(f, d < 0 ? -1 : 0);
+    const f = b.dataset.step, d = Number(b.dataset.dir), v = val(f) || 0, step = stepOf(f, d < 0 ? -1 : 0);
     const max = f === 'price' ? CONFIG.price.max : f === 'down' ? val('price') || 0 : CONFIG.months.max;
-    const min = f === 'price' ? CONFIG.price.min : f === 'down' ? 0 : minMonths();
+    const min = f === 'price' ? CONFIG.price.min : f === 'down' ? 0 : CONFIG.months.min;
     const next = d > 0 ? (Math.floor(v / step) + 1) * step : (Math.ceil(v / step) - 1) * step;
     set(f, Math.min(max, Math.max(min, next)));
   }
 });
-$('.modes').addEventListener('keydown', (e) => {
-  if (!/^Arrow/.test(e.key)) return;
-  e.preventDefault(); mode(s.mode === 'standard' ? 'individual' : 'standard'); $('.modes [aria-checked=true]').focus();
-});
-$('#reset').addEventListener('click', () => { Object.assign(s, START); draw(); });
+$('#reset').addEventListener('click', () => { Object.assign(s, start('50000')); draw(); });
 $('.hang').addEventListener('animationend', () => $('.hang').classList.remove('swing'));
 
 $('#copy').addEventListener('click', async () => {

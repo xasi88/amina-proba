@@ -1,7 +1,7 @@
 // Выдуманные записи для показа. Настоящих людей и телефонов здесь нет: кода 000 не бывает. Все номера записей начинаются с PRE.
-import { individual } from './calc.js?v=175703df';
-import { ME } from './base.js?v=175703df';
-import { addMonths, iso } from './dates.js?v=175703df';
+import { calculate } from './calc.js?v=878e52b9';
+import { ME } from './base.js?v=878e52b9';
+import { addMonths, iso } from './dates.js?v=878e52b9';
 
 export const PRE = 'primer-';
 // имя, товар, цена, взнос, срок, месяцев назад, сдвиг дня, оплат, спонсор
@@ -18,7 +18,7 @@ const who = (x) => (x === ME ? ME : PRE + x);
 
 export function addPrimer(s, day) {
   RAW.forEach(([name, goods, cost, first, term, ago, days, done, sponsor], i) => {
-    const { price, down, months, payment, total } = individual(cost, first, term), date = shift(addMonths(day, -ago), days);
+    const { price, down, months, payment, total } = calculate(cost, first, term), date = shift(addMonths(day, -ago), days);
     const pays = Array.from({ length: done }, (_, k) => ({ id: `${PRE}p${i}-${k}`, sum: payment - (i === 7 && k === done - 1 ? 4000 : 0), date: addMonths(date, k + 1), note: '' }));
     s.deals.push({ id: `${PRE}d${i}`, made: `${date}T12:00:00.000Z`, name, phone: `+7 000 000-00-${String(i + 1).padStart(2, '0')}`, goods, date, price, down, months, payment, total, sponsor: who(sponsor), pays, dues: {}, log: [] });
   });

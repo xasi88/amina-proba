@@ -1,11 +1,11 @@
 // Рассрочка: проверка формы, условия, правка, поиск. Оплаты в pays.js, память в base.js.
 // Условия хранятся готовыми: сменятся ставки калькулятора, старые рассрочки останутся как были.
-import { individual } from './calc.js?v=175703df';
-import { CONFIG } from './config.js?v=175703df';
-import { isDate } from './dates.js?v=175703df';
-import { DOC, ME, newId } from './base.js?v=175703df';
-import { paidSum } from './pays.js?v=175703df';
-import { parse, parseRate, reason } from './text.js?v=175703df';
+import { calculate } from './calc.js?v=878e52b9';
+import { CONFIG } from './config.js?v=878e52b9';
+import { isDate } from './dates.js?v=878e52b9';
+import { DOC, ME, newId } from './base.js?v=878e52b9';
+import { paidSum } from './pays.js?v=878e52b9';
+import { parse, parseRate, reason } from './text.js?v=878e52b9';
 
 const TERMS = ['price', 'down', 'months', 'rate'];
 
@@ -19,7 +19,7 @@ export function terms(f, old = null) {
   const [price, down, months] = ['price', 'down', 'months'].map((k) => parse(f[k])), own = parseRate(f.rate);
   // Ставка с 0.15.0: у старых рассрочек её нет, поле пустое. Пусто: обычная ставка
   if (old && old.price === price && old.down === down && old.months === months && (old.rate ?? null) === own) return { ok: true, ...pick(old) };
-  const r = individual(price, down, months, own ?? CONFIG.rate);
+  const r = calculate(price, down, months, own ?? CONFIG.rate);
   if (r.ok && r.rest === 0) return { ok: false, field: 'down', text: 'Взнос равен цене: платить частями нечего' };
   return r.ok ? { ok: true, ...pick(r) } : { ok: false, ...reason(r) };
 }
