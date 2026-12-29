@@ -4,7 +4,7 @@
 // Приложение: имя с «amina-», у пробы (amina-proba) с «amina-kalk-». Друг друга они не стирают.
 const KOREN = new URL(self.registration.scope).pathname;
 const PROBA = KOREN.startsWith('/amina-proba/');
-const IMYA = (PROBA ? 'amina-kalk-' : 'amina-') + '0.5.1';
+const IMYA = (PROBA ? 'amina-kalk-' : 'amina-') + '0.6.0';
 const moyo = (k) => (PROBA ? k.startsWith('amina-kalk-') : k.startsWith('amina-') && !k.startsWith('amina-kalk-'));
 const svoy = (u) => u.origin === location.origin && u.pathname.startsWith(KOREN);
 

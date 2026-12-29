@@ -1,10 +1,11 @@
 // Экран калькулятора: поля, режимы, кнопки. Расчёт в calc.js.
-import { CONFIG } from './config.js?v=62bc32fa';
-import { standard, individual } from './calc.js?v=62bc32fa';
-import { num, rub, term, monthsWord, parse, reason, clientText } from './text.js?v=62bc32fa';
-import { cardEvents } from './card.js?v=62bc32fa';
-import { drags } from './drag.js?v=62bc32fa';
-import { load, save } from './store.js?v=62bc32fa';
+import { CONFIG } from './config.js?v=fb417ad0';
+import { standard, individual } from './calc.js?v=fb417ad0';
+import { num, rub, term, monthsWord, parse, reason, clientText } from './text.js?v=fb417ad0';
+import { cardEvents } from './card.js?v=fb417ad0';
+import { drags } from './drag.js?v=fb417ad0';
+import { load, save } from './store.js?v=fb417ad0';
+import { newDeal } from './router.js?v=fb417ad0';
 
 const $ = (s) => document.querySelector(s);
 const START = { mode: 'standard', price: '50000', down: '', months: '', own: false, theme: '' };
@@ -52,7 +53,7 @@ function seed() {
 
 // Длинная сумма становится мельче, чтобы влезть в ценник
 function fit() {
-  const b = $('.big');
+  const b = $('#tag .big');
   if (!b) return;
   b.style.fontSize = '';
   if (b.scrollWidth > b.clientWidth) b.style.fontSize = Math.floor((parseFloat(getComputedStyle(b).fontSize) * b.clientWidth) / b.scrollWidth) + 'px';
@@ -101,7 +102,7 @@ function draw() {
   const r = compute(), why = r.ok ? null : reason(r);
   document.querySelectorAll('[data-mode]').forEach((b) => { b.setAttribute('aria-checked', b.dataset.mode === s.mode); b.tabIndex = b.dataset.mode === s.mode ? 0 : -1; });
   drawFields(r, why); drawTag(r, why);
-  $('#copy').disabled = $('#shot').disabled = !r.ok;
+  for (const id of ['copy', 'shot', 'send', 'new']) $('#' + id).disabled = !r.ok || (id === 'new' && r.rest === 0);
   const wa = $('#wa');
   wa.setAttribute('aria-disabled', !r.ok);
   if (r.ok) wa.href = 'https://wa.me/?text=' + encodeURIComponent(clientText(r)); else wa.removeAttribute('href');
@@ -168,6 +169,10 @@ $('#copy').addEventListener('click', async () => {
   b.textContent = done ? 'Скопировано' : 'Не скопировалось';
   clearTimeout(b.t); b.t = setTimeout(() => { b.textContent = 'Копировать текст'; }, 1800);
 });
+
+$('#send').addEventListener('click', () => $('#ways').showModal());
+for (const id of ['ways-close', 'wa', 'shot']) $('#' + id).addEventListener('click', () => $('#ways').close());
+$('#new').addEventListener('click', () => { const r = compute(); if (r.ok) newDeal(r); });
 
 // Тема: как на устройстве, пока человек не выбрал сам
 const night = matchMedia('(prefers-color-scheme: dark)');

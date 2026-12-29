@@ -1,0 +1,114 @@
+/* Нижняя панель, список рассрочек, карточка, форма. Цвета только из tokens.css */
+:root { --nav: 60px; }
+.nav { position: fixed; z-index: 6; left: 0; right: 0; bottom: 0; background: var(--panel); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+.nav div { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 520px; height: var(--nav); margin: 0 auto; }
+.nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--text-2); font-size: 13px; line-height: 1; font-weight: 600; text-decoration: none; }
+.nav a:focus-visible { outline-offset: -4px; }
+.nav svg { width: 24px; height: 24px; }
+.nav [aria-current] { color: var(--text); }
+/* Калькулятор главный: значок крупнее */
+.nav [data-tab=calc] svg { width: 30px; height: 30px; }
+/* Открытый раздел: значок на оранжевом ценнике */
+.nav [aria-current] svg { width: 48px; height: 28px; padding: 3px 0; background: var(--tag); color: var(--on-tag); clip-path: polygon(8px 0, 100% 0, 100% 100%, 8px 100%, 0 calc(100% - 8px), 0 8px); }
+.nav [data-tab=calc][aria-current] svg { width: 60px; height: 34px; }
+.acts { bottom: calc(var(--nav) + env(safe-area-inset-bottom)); grid-template-columns: 1fr 1fr; padding-bottom: 8px; }
+
+#theme { position: absolute; z-index: 2; right: 8px; top: 4px; }
+#calc .top { min-height: 56px; }
+#view { display: block; max-width: 640px; min-height: 60vh; padding: 0 16px calc(var(--nav) + 24px + env(safe-area-inset-bottom)); }
+.bar { padding-right: 48px; display: flex; align-items: center; min-height: 56px; }
+.bar .icon { flex: none; margin-left: -12px; color: inherit; }
+.bar h1 { font-size: 24px; line-height: 1.2; outline: 0; overflow-wrap: anywhere; }
+#view .btn { min-height: 52px; font-size: 16px; }
+#view h2 { margin: 24px 0 8px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.btn.danger { border-color: var(--bad); color: var(--bad); }
+.empty { padding: 24px 0; max-width: 44ch; }
+#view .empty h2 { margin-top: 0; font-size: 22px; }
+.empty .btn { margin-top: 20px; }
+
+.total { background: var(--deep); color: var(--on-deep); padding: 16px; border-radius: var(--r); }
+.total .big { font: 700 clamp(40px, 12vw, 60px)/1.15 var(--num-font); white-space: nowrap; }
+.total dl { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 8px; }
+.total dl div { display: flex; align-items: baseline; gap: 8px; }
+.total p, .total dt { color: var(--on-deep-2); }
+.total dd { font: 600 20px/1.3 var(--num-font); }
+.find { display: block; margin: 16px 0 12px; }
+.find span { display: block; font-weight: 600; margin-bottom: 4px; }
+.find input, .put input { width: 100%; height: 52px; padding: 0 12px; border: 2px solid var(--edge); border-radius: var(--r); background: var(--panel); font-size: 18px; outline: 0; -webkit-appearance: none; appearance: none; }
+.find input:focus, .put input:focus { border-color: var(--tag); }
+.find input::placeholder { color: var(--text-2); }
+
+.deals, .graph, .log { list-style: none; margin: 0; padding: 0; }
+.deals { background: var(--panel); border-radius: var(--r); }
+.deals li + li { border-top: 1px solid var(--line); }
+.none { padding: 20px 16px; }
+.deal { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 4px 12px; padding: 14px 12px; color: inherit; text-decoration: none; }
+.deal:active { background: var(--soft); }
+.deal b, .deal i { display: block; font-style: normal; }
+.when { height: 52px; padding: 5px 0 0 6px; text-align: center; background: var(--tag); color: var(--on-tag); clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 calc(100% - 10px), 0 10px); }
+.when b { font: 700 25px/1.05 var(--num-font); }
+.when i { font-size: 12px; font-weight: 600; line-height: 1.2; }
+.who b { font-weight: 600; font-size: 17px; line-height: 1.25; overflow-wrap: anywhere; }
+.who i, .pay i { color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pay { text-align: right; }
+.pay b { font: 600 22px/1.15 var(--num-font); white-space: nowrap; }
+.next { grid-column: 2 / -1; font-size: 15px; color: var(--text-2); }
+
+.tag.flat { -webkit-mask: none; mask: none; padding-left: 32px; }
+.tag.flat .big { font-size: clamp(38px, 12vw, 60px); }
+.tag.flat p { overflow-wrap: anywhere; }
+.facts, .graph, .log { background: var(--panel); border-radius: var(--r); }
+.facts { margin-top: 12px; }
+.facts div, .graph li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 8px 16px; }
+.facts div + div, .graph li + li, .log li + li { border-top: 1px solid var(--line); }
+.facts dt { color: var(--text-2); }
+.facts dd { font: 600 19px/1.3 var(--num-font); text-align: right; }
+.graph i { width: 24px; font: 600 18px/1 var(--num-font); color: var(--text-2); }
+.graph span { flex: 1; }
+.graph em { display: block; font-style: normal; font-size: 14px; font-weight: 600; }
+.graph b { font: 600 19px/1.3 var(--num-font); white-space: nowrap; }
+.graph .now { box-shadow: inset 0 0 0 2px var(--tag); border-radius: var(--r); }
+.log li { padding: 12px 16px; }
+.log b, .log span { display: block; }
+
+.put { margin-bottom: 14px; }
+.put label { display: block; margin-bottom: 4px; font-weight: 600; }
+.put.err input { border-color: var(--bad); }
+.put .why { margin-top: 4px; }
+[data-put=price] input, [data-put=down] input, [data-put=months] input { font: 600 24px/1 var(--num-font); }
+#view .wide { width: 100%; margin-top: 12px; }
+
+#ways, #del { width: min(420px, calc(100vw - 24px)); padding: 0 16px 16px; border: 0; border-radius: var(--r); background: var(--panel); color: var(--text); }
+#ways::backdrop, #del::backdrop { background: var(--veil); }
+#ways .btn { width: 100%; min-height: 52px; font-size: 16px; margin-top: 8px; }
+#del { padding-top: 16px; }
+#del h2 { margin: 0 0 8px; }
+
+/* Телефон, калькулятор: всё на одном экране вместе с нижней панелью (Т-85) */
+@media (max-width: 899px) {
+  body { display: block; padding-bottom: 0; }
+  #calc { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; padding-bottom: calc(65px + var(--nav) + env(safe-area-inset-bottom)); }
+}
+/* Низкий экран: шапку калькулятора убираем. Тему там меняют в соседних разделах */
+@media (max-width: 899px) and (max-height: 760px) {
+  :root { --nav: 54px; }
+  #calc .top { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; padding: 0; clip-path: inset(50%); }
+  [data-view=calc] #theme { display: none; }
+  #calc .form { padding-top: 4px; }
+  #calc .hang { padding-bottom: 6px; }
+}
+@media (min-width: 900px) {
+  #theme { right: 96px; top: 8px; }
+  body { padding-bottom: calc(var(--nav) + 24px); }
+  .acts { grid-template-columns: 1fr 1fr; padding-bottom: 0; }
+  .result .btn { min-height: 56px; font-size: 17px; }
+  #view { max-width: 1240px; margin: 0; padding: 0 96px 0 32px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; align-items: start; }
+  form.two > div > h2:first-child, .two > div + div > h2:first-child { margin-top: 0 !important; }
+  .total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 28px; }
+  .total p { width: 100%; }
+  .deals { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1px; }
+  .deals li, .deals li + li { border-top: 0; border-bottom: 1px solid var(--line); }
+}
+@media (min-width: 1430px) { #view { padding-left: calc((100vw - 1240px) / 2); } }
