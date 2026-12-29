@@ -1,10 +1,10 @@
 // Раздел «Рассрочки»: сколько должны, отбор, поиск, список. Экран «Итоги».
-import { rub } from '../text.js?v=e2fb058b';
-import { search } from '../deals.js?v=e2fb058b';
-import { ahead, behind, income, sponsor, totals } from '../money.js?v=e2fb058b';
-import { hasPrimer } from '../primer.js?v=e2fb058b';
-import { ME } from '../base.js?v=e2fb058b';
-import { count, days, day, empty, esc, head, line, money, months, next, progress, short } from './ui.js?v=e2fb058b';
+import { rub } from '../text.js?v=3b992f70';
+import { search } from '../deals.js?v=3b992f70';
+import { ahead, behind, income, sponsor, totals } from '../money.js?v=3b992f70';
+import { hasPrimer } from '../primer.js?v=3b992f70';
+import { ME } from '../base.js?v=3b992f70';
+import { count, days, day, empty, esc, head, line, money, months, next, progress, short } from './ui.js?v=3b992f70';
 
 export const TABS = { all: 'Все', late: 'Просрочили', ok: 'Платят', done: 'Закрыты' };
 const RANK = { late: 0, ok: 1, done: 2 };

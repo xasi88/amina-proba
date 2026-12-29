@@ -1,8 +1,8 @@
 // Договор рассрочки: только текст и числа, без экрана, под тестами. Лист рисует sheet.js.
 // Закупку, наценку и доход сюда не писать: договор читает покупатель.
-import { dueOf } from './pays.js?v=e2fb058b';
-import { rub, term } from './text.js?v=e2fb058b';
-import { NAMES, day } from './screens/ui.js?v=e2fb058b';
+import { dueOf, schedule } from './pays.js?v=3b992f70';
+import { rub, term } from './text.js?v=3b992f70';
+import { NAMES, day } from './screens/ui.js?v=3b992f70';
 
 const ONE = ['', 'один', 'два', 'три', 'четыре', 'пять', 'шесть', 'семь', 'восемь', 'девять', 'десять', 'одиннадцать', 'двенадцать', 'тринадцать', 'четырнадцать', 'пятнадцать', 'шестнадцать', 'семнадцать', 'восемнадцать', 'девятнадцать'];
 const TEN = ['', '', 'двадцать', 'тридцать', 'сорок', 'пятьдесят', 'шестьдесят', 'семьдесят', 'восемьдесят', 'девяносто'];
@@ -53,7 +53,16 @@ export function deed(d, seller) {
 
 // Условия текстом для WhatsApp, по образцу заказчика (Т-100). Звёздочки: жирный шрифт WhatsApp.
 // «Себестоимость» стоит в его образце: это цена товара без наценки. Паспорт в текст не идёт.
-export function brief(d, seller) {
+// Месяцы видны все (Т-102): оплаченный зачёркнут, у каждого свой значок. day: сегодня.
+function monthLine(r, sum) {
+  const [, m, n] = r.due.split('-').map(Number), all = r.sum + r.extra, text = `${n} ${NAMES[m - 1].toLowerCase()}: ${sum(all)}`;
+  const part = r.paid ? `, внесено ${sum(r.paid)}, осталось ${sum(r.left)}` : '';
+  if (r.state === 'paid') return `✅ ~${text}~`;
+  if (r.state === 'short') return `🟡 ${text}, внесено ${sum(r.paid)}, остальное в последнем платеже`;
+  if (r.state === 'late') return `🔴 *${text}*${part}, просрочено`;
+  return `${r.paid ? '🟡' : '⏳'} ${text}${part}`;
+}
+export function brief(d, seller, day) {
   const x = d.doc || {}, sum = (n) => `${String(n).replace(/\B(?=(\d{3})+$)/g, ',')}₽`;
   const bold = (s) => `*${s.replaceAll('*', '').trim()}*`, person = (role, name, phone, addr) => [`${bold(`${role}:`)} ${name}${phone ? ` / ${phone}` : ''}`, ...(addr ? [`📍${addr}`] : [])];
   const dues = Array.from({ length: d.months }, (_, i) => dueOf(d, i + 1).split('-').map(Number)), last = Number(d.date.slice(8));
@@ -66,7 +75,7 @@ export function brief(d, seller) {
     ...(x.gname ? person('Поручитель', x.gname, x.gphone, x.gaddr) : []), '',
     `Товар: ${bold(d.goods)}`, `Себестоимость: ${sum(d.price)}`, `В рассрочку: ${sum(d.total)}`, `Взнос: ${sum(d.down)}`,
     `В месяц: ${sum(d.payment)}`, `Колич. мес: ${d.months}`, `Число оплаты: ${same}`, '',
-    ...dues.map(([, m, n]) => `${n} ${NAMES[m - 1].toLowerCase()}: ${sum(d.payment)}`), '',
+    ...schedule(d, day).map((r) => monthLine(r, sum)), '',
     bold(`Продавец: ${seller.name}`), ...(seller.phone ? [seller.phone] : []),
   ].join('\n');
 }

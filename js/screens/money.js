@@ -1,9 +1,9 @@
 // Раздел «Спонсоры»: касса, карточки, движения денег.
-import { rub } from '../text.js?v=e2fb058b';
-import { ME } from '../base.js?v=e2fb058b';
-import { ahead, balance, flow, sponsor } from '../money.js?v=e2fb058b';
-import { row } from './list.js?v=e2fb058b';
-import { count, day, empty, esc, head, line, money, months, next, progress, signed } from './ui.js?v=e2fb058b';
+import { rub } from '../text.js?v=3b992f70';
+import { ME } from '../base.js?v=3b992f70';
+import { ahead, balance, flow, sponsor } from '../money.js?v=3b992f70';
+import { row } from './list.js?v=3b992f70';
+import { count, day, empty, esc, head, line, money, months, next, progress, signed } from './ui.js?v=3b992f70';
 
 const card = (x) => `<li><a class="fund" href="#/s/${x.who.id}"><span class="top-l"><b>${esc(x.who.name)}</b>${next}</span>
     <span class="nums"><span><i>${x.free < 0 ? 'Не хватает' : 'Свободно'}</i><b>${rub(Math.abs(x.free))}</b></span><span><i>${x.who.id === ME ? 'Мой доход' : 'К выплате'}</i><b>${rub(x.who.id === ME ? x.earned + x.others : x.due)}</b></span></span>

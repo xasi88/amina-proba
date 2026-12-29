@@ -1,10 +1,10 @@
 // Карточка рассрочки, экран одного месяца, история правок.
-import { rub, term, waLink } from '../text.js?v=e2fb058b';
-import { tel } from '../deals.js?v=e2fb058b';
-import { addMonths } from '../dates.js?v=e2fb058b';
-import { logOf, status } from '../pays.js?v=e2fb058b';
-import { income } from '../money.js?v=e2fb058b';
-import { day, days, esc, head, line, money, next, progress, short } from './ui.js?v=e2fb058b';
+import { rub, term, waLink } from '../text.js?v=3b992f70';
+import { tel } from '../deals.js?v=3b992f70';
+import { addMonths } from '../dates.js?v=3b992f70';
+import { logOf, status } from '../pays.js?v=3b992f70';
+import { income } from '../money.js?v=3b992f70';
+import { day, days, esc, head, line, money, next, progress, short } from './ui.js?v=3b992f70';
 
 const WHAT = { add: 'Оплата записана', edit: 'Оплата изменена', del: 'Оплата удалена', due: 'Срок перенесён', note: 'Комментарий', terms: 'Условия изменены' };
 const say = (x) => (x.price !== undefined ? `цена ${rub(x.price)}, взнос ${rub(x.down)}, ${term(x.months)} по ${rub(x.payment)}, всего ${rub(x.total)}, дата ${day(x.date)}` : x.sum === undefined ? day(x.date) : `${rub(x.sum)}, ${day(x.date)}`);
