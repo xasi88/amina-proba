@@ -1,15 +1,15 @@
 // Карточка рассрочки, экран одного месяца, история правок.
-import { percent, rub, term, waLink } from '../text.js?v=f26f3f01';
-import { tel } from '../deals.js?v=f26f3f01';
-import { addMonths } from '../dates.js?v=f26f3f01';
-import { logOf, status } from '../pays.js?v=f26f3f01';
-import { income } from '../money.js?v=f26f3f01';
-import { day, days, esc, head, line, money, next, progress, short } from './ui.js?v=f26f3f01';
+import { percent, rub, term, waLink } from '../text.js?v=7cc8405d';
+import { tel } from '../deals.js?v=7cc8405d';
+import { addMonths } from '../dates.js?v=7cc8405d';
+import { logOf, status } from '../pays.js?v=7cc8405d';
+import { income } from '../money.js?v=7cc8405d';
+import { day, days, esc, head, line, money, next, progress, short } from './ui.js?v=7cc8405d';
 
 const WHAT = { add: 'Оплата записана', edit: 'Оплата изменена', del: 'Оплата удалена', due: 'Срок перенесён', note: 'Комментарий', terms: 'Условия изменены' };
 const say = (x) => (x.price !== undefined ? `цена ${rub(x.price)}, взнос ${rub(x.down)}, ${term(x.months)} по ${rub(x.payment)}${x.rate === undefined ? '' : `, наценка ${percent(x.rate)} в месяц`}, всего ${rub(x.total)}, дата ${day(x.date)}` : x.sum === undefined ? day(x.date) : `${rub(x.sum)}, ${day(x.date)}`);
 const history = (log) => `<ul class="log">${[...log].reverse().map((x) => `<li><b>${WHAT[x.what] || 'Изменение'}, ${short(x.at.slice(0, 10))}</b>${x.was && x.now && x.what !== 'note' ? `<span>Было: ${say(x.was)}</span><span>Стало: ${say(x.now)}</span>` : x.was || x.now ? `<span>${x.what === 'terms' ? 'Было: ' : ''}${say(x.now || x.was)}</span>` : ''}${x.note ? `<span class="said">${esc(x.note)}</span>` : ''}</li>`).join('')}</ul>`;
-const WORD = { paid: 'Оплачен', short: 'Внёс не всё, остальное в последнем платеже', late: 'Просрочен', next: 'Ждём', part: 'Внёс часть', wait: 'Впереди' };
+export const WORD = { paid: 'Оплачен', short: 'Внёс не всё, остальное в последнем платеже', late: 'Просрочен', next: 'Ждём', part: 'Внёс часть', wait: 'Впереди' };
 
 const remind = (d, s) => {
   const late = s.kind === 'late', sum = late ? s.lateSum : s.open.left;

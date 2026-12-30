@@ -1,11 +1,11 @@
 // Экран «Статистика» (месяц, год, всё время) и страница месяца у спонсора.
-import { rub, term } from '../text.js?v=f26f3f01';
-import { ME } from '../base.js?v=f26f3f01';
-import { addMonths } from '../dates.js?v=f26f3f01';
-import { ahead, flow, totals } from '../money.js?v=f26f3f01';
-import { books, leftOf, monthRows, stats, years } from '../books.js?v=f26f3f01';
-import { row } from './list.js?v=f26f3f01';
-import { NAMES, count, day, esc, head, line, money, monthName, months, next, prev, progress, short, signed } from './ui.js?v=f26f3f01';
+import { rub, term } from '../text.js?v=7cc8405d';
+import { ME } from '../base.js?v=7cc8405d';
+import { addMonths } from '../dates.js?v=7cc8405d';
+import { ahead, flow, totals } from '../money.js?v=7cc8405d';
+import { books, leftOf, monthRows, stats, years } from '../books.js?v=7cc8405d';
+import { row } from './list.js?v=7cc8405d';
+import { NAMES, count, day, esc, head, line, money, monthName, months, next, prev, progress, short, signed } from './ui.js?v=7cc8405d';
 
 const ALL = 'vse';
 const bars = (list, now) => {

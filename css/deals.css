@@ -21,7 +21,7 @@
 .bar .icon { flex: none; margin-left: -12px; color: inherit; }
 .bar h1 { font-size: var(--f-l); font-weight: 700; line-height: 1.2; outline: 0; overflow-wrap: anywhere; }
 #view .btn { min-height: 52px; font-size: var(--f-m); }
-#view h2, #ask h2, #ways h2 { font-size: var(--f-m); font-weight: 700; }
+#view h2, #ask h2, #ways h2, #share h2 { font-size: var(--f-m); font-weight: 700; }
 #view h2 { margin: 24px 0 8px; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
 .btn.danger { border-color: var(--bad); color: var(--bad); }
@@ -86,9 +86,12 @@
 [data-put=price] input, [data-put=down] input, [data-put=months] input, [data-put=rate] input { font: 600 var(--f-l)/1 var(--num-font); }
 #view .wide { width: 100%; margin-top: 12px; }
 
-#ways, #ask { width: min(420px, calc(100vw - 24px)); padding: 0 16px 16px; border: 0; border-radius: var(--r); background: var(--panel); color: var(--text); }
-#ways::backdrop, #ask::backdrop { background: var(--veil); }
-#ways .btn { width: 100%; min-height: 52px; font-size: var(--f-m); margin-top: 8px; }
+#ways, #ask, #share { width: min(420px, calc(100vw - 24px)); padding: 0 16px 16px; border: 0; border-radius: var(--r); background: var(--panel); color: var(--text); }
+#ways::backdrop, #ask::backdrop, #share::backdrop { background: var(--veil); }
+#ways .btn, #share .btn { width: 100%; min-height: 52px; font-size: var(--f-m); margin-top: 8px; }
+#ways .or { margin-top: 20px; color: var(--text-2); }
+#share h2 { overflow-wrap: anywhere; }
+#share-say { margin-bottom: 12px; color: var(--text-2); }
 #ask { padding-top: 16px; max-height: calc(100dvh - 24px); }
 #ask h2 { margin: 0 0 8px; outline: 0; }
 #ask .put:first-of-type { margin-top: 16px; }

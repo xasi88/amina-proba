@@ -4,7 +4,7 @@
 // Приложение: имя с «amina-», у пробы (amina-proba) с «amina-kalk-». Друг друга они не стирают.
 const KOREN = new URL(self.registration.scope).pathname;
 const PROBA = KOREN.startsWith('/amina-proba/');
-const IMYA = (PROBA ? 'amina-kalk-' : 'amina-') + '0.19.0';
+const IMYA = (PROBA ? 'amina-kalk-' : 'amina-') + '0.20.0';
 const moyo = (k) => (PROBA ? k.startsWith('amina-kalk-') : k.startsWith('amina-') && !k.startsWith('amina-kalk-'));
 const svoy = (u) => u.origin === location.origin && u.pathname.startsWith(KOREN);
 
@@ -41,6 +41,8 @@ self.addEventListener('message', (e) => {
 self.addEventListener('fetch', (e) => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || !svoy(u)) return;
+  // Страницы по ссылке (k/ клиенту, s/ спонсору) не трогаем: иначе они лягут в память вместо приложения
+  if (r.mode === 'navigate' && /^[ks](\/|$)/.test(u.pathname.slice(KOREN.length))) return;
   const key = r.mode === 'navigate' ? new Request(KOREN) : r;
   e.respondWith(fetch(r).then((resp) => {
     if (resp.ok && resp.type === 'basic') e.waitUntil(sohranit(key, resp.clone()).catch(() => {}));

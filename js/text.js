@@ -1,5 +1,5 @@
 // Числа, слова и готовые тексты.
-import { CONFIG } from './config.js?v=f26f3f01';
+import { CONFIG } from './config.js?v=7cc8405d';
 
 const NB = '\u00a0';
 export const num = (x) => {
@@ -34,8 +34,8 @@ export const percent = (x) => rateText(x) + '%';
 
 const low = num(CONFIG.price.min), high = num(CONFIG.price.max);
 
-// Почему нельзя посчитать. field: у какого поля показать.
-export function reason(r) {
+// Почему нельзя посчитать. field: у какого поля показать. c: границы, у ссылки для клиента они свои
+export function reason(r, c = CONFIG) {
   switch (r.why) {
     case 'price-empty': return { field: 'price', text: 'Введите стоимость товара' };
     case 'price-bad': return { field: 'price', text: 'Стоимость: целое число рублей без минуса' };
@@ -44,9 +44,10 @@ export function reason(r) {
     case 'down-empty': return { field: 'down', text: 'Введите взнос. Без взноса: 0' };
     case 'down-bad': return { field: 'down', text: 'Взнос: целое число рублей без минуса' };
     case 'down-high': return { field: 'down', text: 'Взнос больше стоимости товара' };
+    case 'down-low': return { field: 'down', text: `Взнос от ${rub(r.least)}` };
     case 'months-empty': return { field: 'months', text: 'Введите срок' };
     case 'rate-bad': return { field: 'rate', text: 'Ставка: число от 0 до 99, можно 3,5' };
-    default: return { field: 'months', text: `Срок: от ${CONFIG.months.min} до ${term(CONFIG.months.max)}` };
+    default: return { field: 'months', text: c.months.min === c.months.max ? `Срок только ${term(c.months.max)}` : `Срок: от ${c.months.min} до ${term(c.months.max)}` };
   }
 }
 

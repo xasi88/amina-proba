@@ -1,11 +1,11 @@
 // Раздел «Спонсоры»: касса, карточки, движения денег.
-import { rub } from '../text.js?v=f26f3f01';
-import { ME } from '../base.js?v=f26f3f01';
-import { ahead, balance, flow, sponsor } from '../money.js?v=f26f3f01';
-import { books, myShare, till } from '../books.js?v=f26f3f01';
-import { monthList, statsLink } from './stats.js?v=f26f3f01';
-import { row } from './list.js?v=f26f3f01';
-import { WAYS, count, day, empty, esc, head, line, money, months, next, progress, signed } from './ui.js?v=f26f3f01';
+import { rub } from '../text.js?v=7cc8405d';
+import { ME } from '../base.js?v=7cc8405d';
+import { ahead, balance, flow, sponsor } from '../money.js?v=7cc8405d';
+import { books, myShare, till } from '../books.js?v=7cc8405d';
+import { monthList, statsLink } from './stats.js?v=7cc8405d';
+import { row } from './list.js?v=7cc8405d';
+import { WAYS, count, day, empty, esc, head, line, money, months, next, progress, signed } from './ui.js?v=7cc8405d';
 
 const card = (x, can, t) => `<li><a class="fund" href="#/s/${x.who.id}"><span class="top-l"><b>${esc(x.who.name)}</b>${next}</span>
     <span class="nums"><span><i>${t.cash < 0 ? 'Не хватает' : 'В кассе'}</i><b>${rub(Math.abs(t.cash))}</b></span><span><i>${x.who.id === ME ? 'Мой доход' : 'К выплате'}</i><b>${rub(x.who.id === ME ? x.earned + x.others : x.due)}</b></span></span>
@@ -43,6 +43,7 @@ export function fundScreen(s, id, today) {
       ${act('payout', me ? 'Забрать доход' : 'Выплатить доход', x.due ? 'main wide' : 'wide')}
       ${me ? '' : act('take', `Забрать мою долю${can ? `: ${rub(can)}` : ''}`, 'wide')}
       ${me ? `<div class="pair">${act('invest', 'Внести деньги', x.due ? '' : 'main')}${act('out', 'Записать расход')}</div>` : act('invest', 'Внёс деньги', x.due ? 'wide' : 'main wide')}
+      ${me ? '' : `<button class="btn wide" type="button" data-do="fund-link" data-id="${id}">Отправить ссылку спонсору</button>`}
       ${me && x.others ? `<h2>Откуда мой доход</h2><dl class="facts">${money('С моих рассрочек', x.earned)}${money('Моя доля у спонсоров', x.others)}</dl>` : ''}
       <h2>Условия</h2>
       <button class="go" type="button" data-do="way" data-id="${id}"><span>Когда идёт доход<b>${WAYS[x.who.way || 'part']}</b></span>${next}</button>

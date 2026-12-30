@@ -42,7 +42,7 @@ input[type=range]::-moz-range-track { height: 8px; background: var(--t); }
 input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 36px; margin-top: -14px; border: 0; background: var(--text); clip-path: polygon(25% 0, 75% 0, 100% 22%, 100% 100%, 0 100%, 0 22%); }
 input[type=range]::-moz-range-thumb { width: 28px; height: 36px; border: 0; border-radius: 0; background: var(--text); clip-path: polygon(25% 0, 75% 0, 100% 22%, 100% 100%, 0 100%, 0 22%); }
 
-.quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.quick { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
 .quick button { min-height: 44px; padding: 2px; border: 2px solid transparent; border-radius: var(--r); background: var(--soft); font-weight: 600; line-height: 1.2; cursor: pointer; }
 .quick b { display: block; font: 600 14px/1.2 var(--num-font); color: var(--text-2); }
 .quick [aria-pressed="true"], .quick [aria-pressed="true"] b { background: var(--act); color: var(--on-act); }

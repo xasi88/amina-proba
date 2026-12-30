@@ -1,0 +1,50 @@
+/* Страницы по ссылке: калькулятор клиента (k/) и страница спонсора (s/). Нижней панели и шестерёнки здесь нет. Цвета только из tokens.css */
+.guest { --nav: 0px; }
+.guest .bar { padding: 8px 0; }
+.guest .who i { white-space: normal; }
+.guest .graph li > *, .guest .graph li > :active { cursor: default; }
+.guest .graph li > div:active { background: none; }
+.at { margin: -8px 0 12px; color: var(--text-2); }
+.guest h2 { font-size: var(--f-m); font-weight: 700; }
+
+/* Клиент: ценник, поля, график ниже. Кнопка всегда под пальцем */
+.client .bar { max-width: 640px; margin: 0 auto; padding: 8px 16px; }
+.client .plan { order: 4; padding: 20px 16px; }
+.client .plan .graph { margin-top: 8px; }
+.client .acts { grid-template-columns: 1fr; }
+.client .acts:has([hidden]) { display: none; }
+.client #view .empty { padding-top: 0; }
+@media (max-width: 899px) {
+  .client #calc { min-height: 0; padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+  .client .acts { bottom: 0; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .client .form, .client .field { flex: none; }
+  .client .field { padding: 6px 0; }
+}
+@media (min-width: 900px) {
+  .client .bar { max-width: 1240px; margin: 0; padding: 8px 96px 8px 32px; }
+  .client #calc { padding-top: 28px; }
+  .client .result { position: static; }
+  .client .plan { padding: 8px 0; }
+}
+@media (min-width: 1430px) { .client .bar { padding-left: calc((100vw - 1240px) / 2); } }
+
+/* Спонсор: полосы «пришло» и «ушло», подпись сверху, полоса во всю ширину */
+.flow li { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding: 8px 0; }
+.bars.flow i { grid-column: 1 / -1; height: 12px; }
+.flow.plus i b { background: var(--down); }
+.tip { margin: 12px 0 8px; }
+
+/* Строка, которая открывается на месте */
+.guest details > summary { list-style: none; cursor: pointer; }
+.guest details > summary::-webkit-details-marker { display: none; }
+.guest .graph.open > li > details { display: block; padding: 0; min-height: 0; }
+.open .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 8px 16px; background: none; font-weight: 400; }
+.guest .open .row::before { content: none; }
+.open .paid em { color: var(--ok); font-weight: 600; }
+.open .row::after, .guest summary.deal .next::after { content: ''; flex: none; display: inline-block; width: 8px; height: 8px; margin: 0 4px 3px 0; border: solid var(--text-2); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.guest summary.deal .next { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.guest [open] > .row::after, .guest [open] > summary.deal .next::after { transform: rotate(225deg); margin-bottom: -3px; }
+.body { padding: 0 16px 16px; }
+.body .facts, .body .graph { background: var(--soft); }
+.body .graph { margin-top: 12px; }
+#view .body .prog { margin-top: 4px; }

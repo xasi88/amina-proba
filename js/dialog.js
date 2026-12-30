@@ -1,9 +1,9 @@
 // Одно окно для вопросов и коротких форм, и подсказка внизу экрана.
-import { esc, pretty, grouped } from './screens/ui.js?v=f26f3f01';
-import { parse } from './text.js?v=f26f3f01';
+import { esc, pretty, grouped } from './screens/ui.js?v=7cc8405d';
+import { parse } from './text.js?v=7cc8405d';
 
 const $ = (s) => document.querySelector(s);
-const TYPE = { money: 'inputmode="numeric" maxlength="16"', int: 'inputmode="numeric" maxlength="3"', date: 'type="date" min="2000-01-01" max="2099-12-31"', text: 'maxlength="120"', tel: 'type="tel" inputmode="tel" maxlength="24"' };
+const TYPE = { money: 'inputmode="numeric" maxlength="16"', int: 'inputmode="numeric" maxlength="3"', date: 'type="date" min="2000-01-01" max="2099-12-31"', text: 'maxlength="120"', shop: 'maxlength="40"', tel: 'type="tel" inputmode="tel" maxlength="24"', rate: 'inputmode="decimal" maxlength="5"' };
 const number = (f) => f.type === 'money' || f.type === 'int';
 
 const pick = (f) => `<fieldset class="put choice" data-ask="${f.id}"><legend>${f.label}</legend><p class="hint">${f.hint}</p>${f.options.map(([v, name, text]) => `<label><input type="radio" name="${f.id}" value="${v}"${v === f.value ? ' checked' : ''}><span><b>${name}</b>${text}</span></label>`).join('')}<p class="why" id="ae-${f.id}" role="alert" hidden></p></fieldset>`;
@@ -32,6 +32,16 @@ export function ask({ title, text = '', fields = [], ok = 'Сохранить', 
     box.showModal();
     $('#ask-h').focus();
   });
+}
+
+// Скопировать текст. Поле для старого способа кладём в открытое окно: за его пределами оно недоступно
+export async function clip(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch {
+    const t = Object.assign(document.createElement('textarea'), { value: text });
+    (document.querySelector('dialog[open]') || document.body).append(t); t.select();
+    const done = document.execCommand('copy'); t.remove();
+    return done;
+  }
 }
 
 let timer;

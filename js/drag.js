@@ -11,7 +11,7 @@ export function gain(px, speed) {
 }
 export const snap = (v, { min, max, step }) => clamp(min + Math.round((v - min) / step) * step, min, max);
 
-// onMove(имя, круглое значение, true) пока ведут; onEnd() когда отпустили.
+// onMove(имя, круглое значение, true) пока ведут; onEnd(имя, где остановился бегунок) когда отпустили.
 export function drags(root, onMove, onEnd) {
   let d = null;
   root.addEventListener('pointerdown', (e) => {
@@ -39,7 +39,7 @@ export function drags(root, onMove, onEnd) {
   const end = (e) => {
     if (e.pointerId !== d?.id) return;
     const { r, on, lim, name, last, w, x0 } = d; d = null;
-    if (on) { onEnd(); return; }
+    if (on) { onEnd(name, last); return; }
     if (e.type !== 'pointerup') return;
     // Короткое касание сбоку от кружка: один шаг в ту сторону.
     const far = x0 - (r.getBoundingClientRect().left + THUMB / 2 + ((last - lim.min) / (lim.max - lim.min)) * w);

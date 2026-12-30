@@ -1,17 +1,18 @@
 // Действия кнопок (data-do). Меняют записи через base.change, экран перерисовывает router.
-import { ME, change, copyText, newId, parseCopy, read, restore } from './base.js?v=f26f3f01';
-import { iso, today, isDate } from './dates.js?v=f26f3f01';
-import { addPay, delPay, dueError, dueOf, editPay, moveDue, payErrors, status } from './pays.js?v=f26f3f01';
-import { KINDS, balance, dropSponsor, sponsor } from './money.js?v=f26f3f01';
-import { leftOf, moveErrors } from './books.js?v=f26f3f01';
-import { WAYS, monthName } from './screens/ui.js?v=f26f3f01';
-import { addPrimer, dropPrimer, hasPrimer } from './primer.js?v=f26f3f01';
-import { sheets, workbook } from './xlsx.js?v=f26f3f01';
-import { tel } from './deals.js?v=f26f3f01';
-import { rub } from './text.js?v=f26f3f01';
-import { ask, toast } from './dialog.js?v=f26f3f01';
-import { openDeed } from './paper.js?v=f26f3f01';
-import { ding, prefs, setPref } from './prefs.js?v=f26f3f01';
+import { ME, change, copyText, newId, parseCopy, read, restore } from './base.js?v=7cc8405d';
+import { iso, today, isDate } from './dates.js?v=7cc8405d';
+import { addPay, delPay, dueError, dueOf, editPay, moveDue, payErrors, status } from './pays.js?v=7cc8405d';
+import { KINDS, balance, dropSponsor, sponsor } from './money.js?v=7cc8405d';
+import { leftOf, moveErrors } from './books.js?v=7cc8405d';
+import { WAYS, monthName } from './screens/ui.js?v=7cc8405d';
+import { addPrimer, dropPrimer, hasPrimer } from './primer.js?v=7cc8405d';
+import { sheets, workbook } from './xlsx.js?v=7cc8405d';
+import { tel } from './deals.js?v=7cc8405d';
+import { rub } from './text.js?v=7cc8405d';
+import { ask, toast } from './dialog.js?v=7cc8405d';
+import { openDeed } from './paper.js?v=7cc8405d';
+import { sendFund } from './share.js?v=7cc8405d';
+import { ding, prefs, setPref } from './prefs.js?v=7cc8405d';
 
 const now = () => { const d = new Date(); return `${iso(d)}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 const deal = (s, id) => s.deals.find((d) => d.id === id);
@@ -71,6 +72,7 @@ export const actions = {
   async seller() { if (await seller()) toast('Сохранено'); },
   'fund-new': () => fund(null),
   'fund-edit': ({ id }) => fund(id),
+  'fund-link': ({ id }) => sendFund(id),
   async 'fund-drop'({ id }) {
     const s = read(), who = s.sponsors.find((x) => x.id === id), mine = (list) => list.filter((x) => x.sponsor === id).length, deals = mine(s.deals), moves = mine(s.moves.filter((m) => m.kind !== 'take'));
     const text = [`${who.name}.`, deals && `Его рассрочек: ${deals}. Они останутся и перейдут в «Мои деньги».`, moves && `Записей о его деньгах: ${moves}. Они удалятся, касса изменится.`, !deals && !moves && 'Рассрочек и денег у него нет.', 'Вернуть спонсора будет нельзя.'].filter(Boolean).join(' ');

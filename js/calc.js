@@ -1,6 +1,6 @@
 // Математика калькулятора: без экрана. Проверяют тесты в tests/.
 // Деньги: целые рубли. Дроби считаются целыми числами BigInt, поэтому округление не ошибается.
-import { CONFIG } from './config.js?v=f26f3f01';
+import { CONFIG } from './config.js?v=7cc8405d';
 
 const isWhole = (x) => Number.isSafeInteger(x);
 const no = (why, more = {}) => ({ ok: false, why, ...more });
@@ -9,6 +9,9 @@ const no = (why, more = {}) => ({ ok: false, why, ...more });
 export function downOf(price, percent = CONFIG.down.percent, c = CONFIG) {
   return Math.round(Math.round((price * percent) / 100) / c.down.step) * c.down.step;
 }
+
+// Наименьший взнос в рублях. У Исмаила предела нет (Т-111), продавец ставит его только в ссылке для клиента (Т-117)
+export const leastDown = (price, c = CONFIG) => (c.down.min ? downOf(price, c.down.min, c) : 0);
 
 // Остаток * (1 + ставка * M) / M, вверх до 50 рублей. rate: процентов в месяц, до сотых.
 export function monthlyPayment(rest, months, rate = CONFIG.rate, c = CONFIG) {
@@ -51,6 +54,7 @@ export function calculate(price, down, months, rate = CONFIG.rate, c = CONFIG) {
   if (down === null || down === undefined) return no('down-empty');
   if (!isWhole(down) || down < 0) return no('down-bad');
   if (down > price) return no('down-high');
+  if (down < leastDown(price, c)) return no('down-low', { least: leastDown(price, c) });
   const rest = price - down;
   if (months === null || months === undefined) return no('months-empty', { rest });
   if (!isWhole(months) || months < c.months.min || months > c.months.max) return no('months-bad', { rest });

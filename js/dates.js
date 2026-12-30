@@ -9,6 +9,7 @@ export function addMonths(date, n) {
   const last = new Date(y, m + n, 0).getDate();
   return iso(new Date(y, m - 1 + n, Math.min(d, last)));
 }
+export const addDays = (date, n) => { const [y, m, d] = date.split('-').map(Number); return iso(new Date(y, m - 1, d + n)); };
 export function isDate(s) {
   if (typeof s !== 'string' || !/^20\d\d-\d\d-\d\d$/.test(s)) return false;
   const [y, m, d] = s.split('-').map(Number);
