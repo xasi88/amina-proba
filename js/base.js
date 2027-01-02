@@ -1,5 +1,5 @@
-// Память устройства: рассрочки, спонсоры, движения денег. При переходе на общую базу менять только этот файл.
-import { isDate } from './dates.js?v=aac93b11';
+// Память устройства: рассрочки, инвесторы, движения денег. При переходе на общую базу менять только этот файл.
+import { isDate } from './dates.js?v=85c8cc44';
 
 // Хранилище общее у живого сайта и пробы (один адрес github.io), поэтому у пробы ключи свои
 const TAIL = globalThis.location?.pathname.startsWith('/amina-proba/') ? '-proba' : '';
@@ -34,7 +34,7 @@ export function good(s) {
   return ids.has(ME) && [...s.deals, ...s.moves].every((x) => ids.has(x.sponsor));
 }
 
-// Записи версии 0.6.0: оплат и спонсоров тогда не было. Старый ключ не трогаем
+// Записи версии 0.6.0: оплат и инвесторов тогда не было. Старый ключ не трогаем
 function upgrade(raw) {
   const s = empty();
   s.deals = JSON.parse(raw).map((d) => ({ ...d, sponsor: ME, pays: [], dues: {}, log: d.log.map((x) => ({ ...x, what: 'terms' })) }));

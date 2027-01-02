@@ -1,9 +1,9 @@
 // Учёт по месяцам: сколько дохода пришло, чья доля, что выплачено и что осталось (Т-104 - Т-107).
-// Одни и те же числа берут карточка спонсора, страница месяца, статистика и Excel.
-import { ME } from './base.js?v=aac93b11';
-import { status } from './pays.js?v=aac93b11';
-import { rub } from './text.js?v=aac93b11';
-import { balance, cameIncome, flow, income, sponsor } from './money.js?v=aac93b11';
+// Одни и те же числа берут карточка инвестора, страница месяца, статистика и Excel.
+import { ME } from './base.js?v=85c8cc44';
+import { status } from './pays.js?v=85c8cc44';
+import { rub } from './text.js?v=85c8cc44';
+import { balance, cameIncome, flow, income, sponsor } from './money.js?v=85c8cc44';
 
 const sum = (list, fn) => list.reduce((a, x) => a + fn(x), 0);
 // Раздать деньги по клеткам по порядку. Возвращает, что не поместилось
@@ -12,7 +12,7 @@ function fill(cells, due, paid, money) {
   return money;
 }
 
-// Клетка: один спонсор и один месяц. his его доля, mine моя. На «Моих деньгах» весь доход мой.
+// Клетка: один инвестор и один месяц. his его доля, mine моя. На «Моих деньгах» весь доход мой.
 // Выплата за месяц закрывает его. Выплата без месяца и лишнее закрывают самые ранние месяцы.
 // ahead: выплачено вперёд, больше пришедшего (бывает, если потом исправили оплату или условия)
 export function books(s) {
@@ -57,7 +57,7 @@ export function books(s) {
 
 const KEYS = ['got', 'came', 'his', 'mine', 'hisPaid', 'minePaid'];
 const add = (list) => Object.fromEntries(KEYS.map((k) => [k, sum(list, (c) => c[k])]));
-// Месяцы карточки, новые сверху. «Мои деньги»: мой доход отовсюду, own с моих рассрочек, parts от каждого спонсора
+// Месяцы карточки, новые сверху. «Мои деньги»: мой доход отовсюду, own с моих рассрочек, parts от каждого инвестора
 export function monthRows(s, id, b = books(s)) {
   if (id !== ME) return [...b.by.get(id)].reverse();
   const all = [...b.by.values()].flat();
@@ -67,7 +67,7 @@ export function monthRows(s, id, b = books(s)) {
   });
 }
 
-// Сколько дохода пришло и ещё не отдано. payout: спонсору или мне отовсюду, take: моя доля с карточки спонсора
+// Сколько дохода пришло и ещё не отдано. payout: инвестору или мне отовсюду, take: моя доля с карточки инвестора
 export function leftOf(s, kind, id, month = '', b = books(s)) {
   const mine = kind === 'take' || id === ME, list = kind === 'payout' && id === ME ? [...b.by.values()].flat() : b.by.get(id);
   return sum(list.filter((c) => !month || c.month === month), (c) => Math.max(0, mine ? c.mine - c.minePaid : c.his - c.hisPaid));

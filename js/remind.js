@@ -1,7 +1,7 @@
 // Напоминание об оплате для WhatsApp: клиенту и поручителю (Т-125). Только текст, под тестами. x: состояние рассрочки из status().
 // Поручителю говорим, за кого он ручался: номер продавца ему может быть незнаком, поэтому внизу подпись.
-import { rub } from './text.js?v=aac93b11';
-import { day, days } from './screens/ui.js?v=aac93b11';
+import { rub } from './text.js?v=85c8cc44';
+import { day, days } from './screens/ui.js?v=85c8cc44';
 
 export function remind(d, x, seller, helper = false) {
   const late = x.kind === 'late', sign = seller?.shop || seller?.name;

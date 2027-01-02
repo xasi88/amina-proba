@@ -1,12 +1,12 @@
-// Окно «ссылка готова» и вопросы перед ней: калькулятор для клиента (Т-117), страница спонсора (Т-118).
-import { CONFIG } from './config.js?v=aac93b11';
-import { ME, read } from './base.js?v=aac93b11';
-import { today } from './dates.js?v=aac93b11';
-import { tel } from './deals.js?v=aac93b11';
-import { clientData, fundData, linkTo, pack } from './links.js?v=aac93b11';
-import { ask, clip } from './dialog.js?v=aac93b11';
-import { parseRate, rateText, term, waLink } from './text.js?v=aac93b11';
-import { day } from './screens/ui.js?v=aac93b11';
+// Окно «ссылка готова» и вопросы перед ней: калькулятор для клиента (Т-117), страница инвестора (Т-118).
+import { CONFIG } from './config.js?v=85c8cc44';
+import { ME, read } from './base.js?v=85c8cc44';
+import { today } from './dates.js?v=85c8cc44';
+import { tel } from './deals.js?v=85c8cc44';
+import { clientData, fundData, linkTo, pack } from './links.js?v=85c8cc44';
+import { ask, clip } from './dialog.js?v=85c8cc44';
+import { parseRate, rateText, term, waLink } from './text.js?v=85c8cc44';
+import { day } from './screens/ui.js?v=85c8cc44';
 
 const $ = (s) => document.querySelector(s);
 const win = $('#share');
@@ -55,5 +55,5 @@ export async function sendFund(id) {
   const s = read(), who = s.sponsors.find((x) => x.id === id), at = today();
   if (id === ME) return;
   open({ title: `Ссылка: ${who.name}`, say: `Показывает его деньги на ${day(at)}. Сама не обновится: после новых оплат отправьте новую. Имён клиентов в ней нет. Откроет любой, у кого есть ссылка.`,
-    look: 'Посмотреть, как увидит спонсор', phone: tel(who.phone), text: `Здравствуйте, ${who.name}. Ваши деньги на ${day(at)}: сколько вложено, заработано и выплачено.` }, linkTo('s', await pack(fundData(s, id, at))));
+    look: 'Посмотреть, как увидит инвестор', phone: tel(who.phone), text: `Здравствуйте, ${who.name}. Ваши деньги на ${day(at)}: сколько вложено, заработано и выплачено.` }, linkTo('s', await pack(fundData(s, id, at))));
 }

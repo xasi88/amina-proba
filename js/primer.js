@@ -1,10 +1,10 @@
 // Выдуманные записи для показа. Настоящих людей и телефонов здесь нет: кода 000 не бывает. Все номера записей начинаются с PRE.
-import { calculate } from './calc.js?v=aac93b11';
-import { ME } from './base.js?v=aac93b11';
-import { addMonths, iso } from './dates.js?v=aac93b11';
+import { calculate } from './calc.js?v=85c8cc44';
+import { ME } from './base.js?v=85c8cc44';
+import { addMonths, iso } from './dates.js?v=85c8cc44';
 
 export const PRE = 'primer-';
-// имя, товар, цена, взнос, срок, месяцев назад, сдвиг дня, оплат, спонсор
+// имя, товар, цена, взнос, срок, месяцев назад, сдвиг дня, оплат, инвестор
 const RAW = [
   ['Магомед Исаев', 'iPhone 17 Pro', 101000, 0, 12, 8, 0, 7, ME], ['Зарема Тагирова', 'MacBook Air 13', 92000, 20000, 8, 5, 0, 4, ME],
   ['Ислам Бекаев', 'AirPods Pro 3', 19500, 4500, 6, 3, 0, 2, 'umar'], ['Аминат Саидова', 'iPhone 16', 61000, 10000, 8, 7, -6, 5, ME],
@@ -31,7 +31,7 @@ export function addPrimer(s, day) {
     s.moves.push({ id: `${PRE}m${s.moves.length}`, kind, sum, date, sponsor: who(sponsor), note });
 }
 export const hasPrimer = (s) => [...s.deals, ...s.moves, ...s.sponsors].some((x) => x.id.startsWith(PRE));
-// Свои записи остаются. Спонсор из примера остаётся, если на нём есть своя запись
+// Свои записи остаются. Инвестор из примера остаётся, если на нём есть своя запись
 export function dropPrimer(s) {
   const own = (x) => !x.id.startsWith(PRE);
   s.deals = s.deals.filter(own); s.moves = s.moves.filter(own);

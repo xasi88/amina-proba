@@ -1,11 +1,11 @@
-// Экран «Статистика» (месяц, год, всё время) и страница месяца у спонсора.
-import { rub, term } from '../text.js?v=aac93b11';
-import { ME } from '../base.js?v=aac93b11';
-import { addMonths } from '../dates.js?v=aac93b11';
-import { ahead, flow, totals } from '../money.js?v=aac93b11';
-import { books, leftOf, monthRows, stats, years } from '../books.js?v=aac93b11';
-import { row } from './list.js?v=aac93b11';
-import { NAMES, count, day, esc, head, line, money, monthName, months, next, prev, progress, short, signed } from './ui.js?v=aac93b11';
+// Экран «Статистика» (месяц, год, всё время) и страница месяца у инвестора.
+import { rub, term } from '../text.js?v=85c8cc44';
+import { ME } from '../base.js?v=85c8cc44';
+import { addMonths } from '../dates.js?v=85c8cc44';
+import { ahead, flow, totals } from '../money.js?v=85c8cc44';
+import { books, leftOf, monthRows, stats, years } from '../books.js?v=85c8cc44';
+import { row } from './list.js?v=85c8cc44';
+import { NAMES, count, day, esc, head, line, money, monthName, months, next, prev, progress, short, signed } from './ui.js?v=85c8cc44';
 
 const ALL = 'vse';
 const bars = (list, now) => {
@@ -33,10 +33,10 @@ export function statsScreen(s, today, at) {
   return `${head('Статистика', '#/rassrochki')}
     <div class="period">${arrow(-1, 'Раньше')}<select id="p-month" aria-label="Месяц"${p ? '' : ' disabled'}>${opt('', 'Весь год', p.slice(5))}${NAMES.map((n, i) => opt(String(i + 1).padStart(2, '0'), n, p.slice(5))).join('')}</select><select id="p-year" aria-label="Год">${opt('', 'Всё время', year)}${list.sort().map((v) => opt(v, v, year)).join('')}</select>${arrow(1, 'Позже')}</div>
     <div class="two"><div>
-      <section class="total"><p>Доход за ${title}</p><div class="big">${signed(x.came)}</div>${p ? '' : progress(t.came, t.income, `Когда все заплатят: ${rub(t.income)}`)}<dl>${line('Мне', rub(x.mine))}${line('Спонсорам', rub(x.his))}</dl></section>
+      <section class="total"><p>Доход за ${title}</p><div class="big">${signed(x.came)}</div>${p ? '' : progress(t.came, t.income, `Когда все заплатят: ${rub(t.income)}`)}<dl>${line('Мне', rub(x.mine))}${line('Инвесторам', rub(x.his))}</dl></section>
       <h2>Кто сколько принёс</h2><ul class="funds one">${[...x.who].sort((a, c) => c.came - a.came || c.got - a.got).map(card).join('')}</ul>
       <h2>Деньги: пришло и ушло</h2>
-      <dl class="facts">${some('Заплатили клиенты', x.clients)}${some('Вложили', x.invest)}${some('Закупки', -x.cost)}${some('Выплатил спонсорам', -x.paid)}${some('Забрал себе', -x.taken)}${some('Вернул вложенное', -x.back)}${some('Расходы', -x.out)}${money(p ? 'Касса изменилась на' : 'Сейчас в кассе', x.flow, x.flow < 0 ? 'bad' : '')}</dl>
+      <dl class="facts">${some('Заплатили клиенты', x.clients)}${some('Вложили', x.invest)}${some('Закупки', -x.cost)}${some('Выплатил инвесторам', -x.paid)}${some('Забрал себе', -x.taken)}${some('Вернул вложенное', -x.back)}${some('Расходы', -x.out)}${money(p ? 'Касса изменилась на' : 'Сейчас в кассе', x.flow, x.flow < 0 ? 'bad' : '')}</dl>
     </div><div>
       <h2>Рассрочки</h2>
       ${deals ? `<dl class="facts">${deals}</dl>` : '<p>Новых рассрочек и платежей за это время нет.</p>'}

@@ -1,19 +1,20 @@
 // Действия кнопок (data-do). Меняют записи через base.change, экран перерисовывает router.
-import { ME, change, copyText, newId, parseCopy, read, restore } from './base.js?v=aac93b11';
-import { iso, today, isDate } from './dates.js?v=aac93b11';
-import { addPay, delPay, dueError, dueOf, editPay, moveDay, moveDue, payErrors, status } from './pays.js?v=aac93b11';
-import { closeEarly, earlyErrors, earlyMonths, offer, reopen, result } from './early.js?v=aac93b11';
-import { KINDS, balance, dropSponsor, sponsor } from './money.js?v=aac93b11';
-import { leftOf, moveErrors } from './books.js?v=aac93b11';
-import { WAYS, line, money, monthName } from './screens/ui.js?v=aac93b11';
-import { addPrimer, dropPrimer, hasPrimer } from './primer.js?v=aac93b11';
-import { sheets, workbook } from './xlsx.js?v=aac93b11';
-import { tel } from './deals.js?v=aac93b11';
-import { rub, term } from './text.js?v=aac93b11';
-import { ask, toast } from './dialog.js?v=aac93b11';
-import { openDeed } from './paper.js?v=aac93b11';
-import { sendFund } from './share.js?v=aac93b11';
-import { ding, prefs, setPref } from './prefs.js?v=aac93b11';
+import { ME, change, copyText, newId, parseCopy, read, restore } from './base.js?v=85c8cc44';
+import { iso, today, isDate } from './dates.js?v=85c8cc44';
+import { addPay, delPay, dueError, dueOf, editPay, moveDay, moveDue, payErrors, status } from './pays.js?v=85c8cc44';
+import { closeEarly, earlyErrors, earlyMonths, offer, reopen, result } from './early.js?v=85c8cc44';
+import { KINDS, balance, dropSponsor, sponsor } from './money.js?v=85c8cc44';
+import { leftOf, moveErrors } from './books.js?v=85c8cc44';
+import { WAYS, line, money, monthName } from './screens/ui.js?v=85c8cc44';
+import { addPrimer, dropPrimer, hasPrimer } from './primer.js?v=85c8cc44';
+import { sheets, workbook } from './xlsx.js?v=85c8cc44';
+import { tel } from './deals.js?v=85c8cc44';
+import { rub, term } from './text.js?v=85c8cc44';
+import { ask, toast } from './dialog.js?v=85c8cc44';
+import { openDeed } from './paper.js?v=85c8cc44';
+import { sendFund } from './share.js?v=85c8cc44';
+import { ding, prefs, setPref } from './prefs.js?v=85c8cc44';
+import { install } from './install.js?v=85c8cc44';
 
 const now = () => { const d = new Date(); return `${iso(d)}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 const deal = (s, id) => s.deals.find((d) => d.id === id);
@@ -71,7 +72,7 @@ export const actions = {
       const o = offer(d, Number(v.months));
       if (name === 'date' || name === 'months') v.sum = set.sum = o.sum;
       const r = result(d, Number.isSafeInteger(v.sum) ? v.sum : 0);
-      return { set, html: `${o.over ? `<p class="say">Клиент уже внёс на ${rub(o.over)} больше, чем выходит за ${term(Number(v.months))}. Доплачивать нечего.</p>` : ''}<dl class="facts">${money('По договору осталось', r.left)}${money('Скидка', r.off)}${money('Прибыль', r.income, r.income < 0 ? 'bad' : '')}${who.id === ME ? '' : line(`Из неё спонсору, ${who.share}%`, rub(Math.max(0, Math.floor((r.income * who.share) / 100))))}</dl>` };
+      return { set, html: `${o.over ? `<p class="say">Клиент уже внёс на ${rub(o.over)} больше, чем выходит за ${term(Number(v.months))}. Доплачивать нечего.</p>` : ''}<dl class="facts">${money('По договору осталось', r.left)}${money('Скидка', r.off)}${money('Прибыль', r.income, r.income < 0 ? 'bad' : '')}${who.id === ME ? '' : line(`Из неё инвестору, ${who.share}%`, rub(Math.max(0, Math.floor((r.income * who.share) / 100))))}</dl>` };
     };
     const v = await ask({ title: 'Закрыть досрочно', text: 'Наценку считаем за столько месяцев, сколько прошло, но не меньше чем за 3. На остальное скидка.', ok: 'Закрыть рассрочку', check: (x) => earlyErrors(d, x, today()), live,
       fields: [{ id: 'date', label: 'Когда принёс', type: 'date', value: day }, { id: 'months', label: 'Считаем за', type: 'select', value: String(first), options: Array.from({ length: d.months - least + 1 }, (_, i) => [String(least + i), term(least + i)]) },
@@ -105,8 +106,8 @@ export const actions = {
   'fund-link': ({ id }) => sendFund(id),
   async 'fund-drop'({ id }) {
     const s = read(), who = s.sponsors.find((x) => x.id === id), mine = (list) => list.filter((x) => x.sponsor === id).length, deals = mine(s.deals), moves = mine(s.moves.filter((m) => m.kind !== 'take'));
-    const text = [`${who.name}.`, deals && `Его рассрочек: ${deals}. Они останутся и перейдут в «Мои деньги».`, moves && `Записей о его деньгах: ${moves}. Они удалятся, касса изменится.`, !deals && !moves && 'Рассрочек и денег у него нет.', 'Вернуть спонсора будет нельзя.'].filter(Boolean).join(' ');
-    if (!(await ask({ title: 'Удалить спонсора?', text, ok: 'Удалить', no: 'Оставить', danger: true }))) return;
+    const text = [`${who.name}.`, deals && `Его рассрочек: ${deals}. Они останутся и перейдут в «Мои деньги».`, moves && `Записей о его деньгах: ${moves}. Они удалятся, касса изменится.`, !deals && !moves && 'Рассрочек и денег у него нет.', 'Вернуть инвестора будет нельзя.'].filter(Boolean).join(' ');
+    if (!(await ask({ title: 'Удалить инвестора?', text, ok: 'Удалить', no: 'Оставить', danger: true }))) return;
     change((b) => dropSponsor(b, id));
     return '#/sponsory';
   },
@@ -140,6 +141,7 @@ export const actions = {
   theme({ v }) { setPref('theme', v); },
   sound() { setPref('sound', !prefs().sound); ding(); },
   'copy-out'() { download(`amina-${today()}.json`, copyText(), 'application/json'); toast('Копия сохранена в загрузки'); },
+  install,
   'copy-in'() { document.querySelector('#copy-file').click(); },
   excel() { download(`amina-${today()}.xlsx`, workbook(sheets(read(), today())), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); toast('Таблица сохранена в загрузки'); },
   'primer-on'() { change((b) => { if (!hasPrimer(b)) addPrimer(b, today()); }); return '#/rassrochki'; },
@@ -160,7 +162,7 @@ async function seller(ok = 'Сохранить') {
 
 async function fund(id) {
   const s = read(), x = s.sponsors.find((y) => y.id === id);
-  const v = await ask({ title: x ? 'Изменить спонсора' : 'Новый спонсор', text: x ? 'Новая доля заново посчитает доход по всем его рассрочкам.' : '', ok: x ? 'Сохранить' : 'Добавить',
+  const v = await ask({ title: x ? 'Изменить инвестора' : 'Новый инвестор', text: x ? 'Новая доля заново посчитает доход по всем его рассрочкам.' : '', ok: x ? 'Сохранить' : 'Добавить',
     fields: [{ id: 'name', label: 'Имя', type: 'text', value: x?.name }, { id: 'phone', label: 'Телефон, можно позже', type: 'tel', value: x?.phone },
       ...(x ? [] : [{ id: 'sum', label: 'Сколько вложил, ₽, можно позже', type: 'money', value: '' }]),
       { id: 'share', label: 'Его доля дохода, %', type: 'int', value: x?.share ?? 50 }, ...(x ? [] : [wayField()]), { id: 'start', label: 'Договор на год с', type: 'date', value: x?.start || today() }],
@@ -189,6 +191,6 @@ export async function openCopy(file) {
   const s = file.size < 2e7 ? parseCopy(await file.text()) : null;
   if (!s) { await ask({ title: 'Копия не открылась', text: 'Это не копия «Амины» или файл повреждён. Записи на устройстве не изменились.', ok: 'Понятно', no: 'Закрыть' }); return; }
   const was = read();
-  if (!(await ask({ title: 'Заменить записи?', text: `В копии рассрочек: ${s.deals.length}, спонсоров: ${s.sponsors.length - 1}. Сейчас на устройстве рассрочек: ${was.deals.length}. Они заменятся, вернуть будет нельзя.`, ok: 'Заменить', no: 'Оставить', danger: true }))) return;
+  if (!(await ask({ title: 'Заменить записи?', text: `В копии рассрочек: ${s.deals.length}, инвесторов: ${s.sponsors.length - 1}. Сейчас на устройстве рассрочек: ${was.deals.length}. Они заменятся, вернуть будет нельзя.`, ok: 'Заменить', no: 'Оставить', danger: true }))) return;
   restore({ ...(was.seller ? { seller: was.seller } : {}), ...s }); toast('Копия открыта');
 }

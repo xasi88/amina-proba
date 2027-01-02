@@ -1,8 +1,8 @@
 // Таблица Excel без чужих библиотек: файл .xlsx это zip из нескольких текстов.
-import { status } from './pays.js?v=aac93b11';
-import { ME } from './base.js?v=aac93b11';
-import { flow } from './money.js?v=aac93b11';
-import { books } from './books.js?v=aac93b11';
+import { status } from './pays.js?v=85c8cc44';
+import { ME } from './base.js?v=85c8cc44';
+import { flow } from './money.js?v=85c8cc44';
+import { books } from './books.js?v=85c8cc44';
 
 const enc = new TextEncoder();
 const TABLE = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
@@ -39,7 +39,7 @@ const cell = (v, r, c, bold) => {
 const sheet = (rows) => `<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="12" customWidth="1"/><col min="2" max="4" width="24" customWidth="1"/><col min="5" max="40" width="12" customWidth="1"/></cols><sheetData>${rows.map((r, i) => `<row r="${i + 1}">${r.map((v, c) => cell(v, i + 1, c, i === 0)).join('')}</row>`).join('')}</sheetData></worksheet>`;
 const ru = (d) => d.split('-').reverse().join('.');
 
-// Листы: по одному на каждого спонсора и «Касса».
+// Листы: по одному на каждого инвестора и «Касса».
 export function sheets(state, day) {
   const out = state.sponsors.map((l) => {
     const deals = state.deals.filter((d) => d.sponsor === l.id), max = deals.reduce((m, d) => Math.max(m, d.months), 0);
@@ -52,7 +52,7 @@ export function sheets(state, day) {
     })]];
   });
   const b = books(state), cells = state.sponsors.flatMap((l) => b.by.get(l.id).map((c) => [c.month, l.id === ME ? 'Мои деньги' : l.name, c.got, c.came, c.his, c.hisPaid, c.mine, c.minePaid]));
-  out.push(['По месяцам', [['Месяц', 'Спонсор', 'Заплатили', 'Доход', 'Его доля', 'Выплачено ему', 'Моя доля', 'Забрал я'], ...cells.sort((x, y) => x[0].localeCompare(y[0])).map(([m, ...r]) => [m.split('-').reverse().join('.'), ...r])]]);
+  out.push(['По месяцам', [['Месяц', 'Инвестор', 'Заплатили', 'Доход', 'Его доля', 'Выплачено ему', 'Моя доля', 'Забрал я'], ...cells.sort((x, y) => x[0].localeCompare(y[0])).map(([m, ...r]) => [m.split('-').reverse().join('.'), ...r])]]);
   out.push(['Касса', [['Дата', 'Что', 'Кто или что', 'Сумма'], ...flow(state).map((r) => [ru(r.date), r.what, r.who, r.sum])]]);
   return out;
 }

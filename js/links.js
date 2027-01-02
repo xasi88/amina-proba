@@ -1,12 +1,12 @@
 // Ссылки для чужих людей (Т-117, Т-118). Сервера нет: всё, что видит человек, лежит в самой ссылке после «#».
 // Эта часть адреса на сервер не уходит. Проверяют тесты tests/ssylki.
 // Первое число в данных: номер вида записи. Старые ссылки уже у людей: прежний вид читать всегда, для нового брать новый номер.
-import { CONFIG } from './config.js?v=aac93b11';
-import { leastDown } from './calc.js?v=aac93b11';
-import { addDays, daysBetween, isDate } from './dates.js?v=aac93b11';
-import { ME, empty, good } from './base.js?v=aac93b11';
-import { tel } from './deals.js?v=aac93b11';
-import { till } from './books.js?v=aac93b11';
+import { CONFIG } from './config.js?v=85c8cc44';
+import { leastDown } from './calc.js?v=85c8cc44';
+import { addDays, daysBetween, isDate } from './dates.js?v=85c8cc44';
+import { ME, empty, good } from './base.js?v=85c8cc44';
+import { tel } from './deals.js?v=85c8cc44';
+import { till } from './books.js?v=85c8cc44';
 
 const LONG = 40; // знаков в имени и названии магазина
 const through = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
@@ -38,7 +38,7 @@ export function clientFrom(a) {
   return { rate, c, phone: tel(phone), name: name.slice(0, LONG), start };
 }
 
-// Страница спонсора: только его рассрочки и деньги. Имён и телефонов клиентов, комментариев, других спонсоров здесь нет.
+// Страница инвестора: только его рассрочки и деньги. Имён и телефонов клиентов, комментариев, других инвесторов здесь нет.
 // Мою долю я мог забрать и общей суммой с «Моих денег». Его часть этой суммы находим по одной выплате, чтобы касса сошлась до рубля
 function takes(s, id, day) {
   const own = (m) => m.kind === 'take' || (m.kind === 'payout' && m.sponsor === ME), at = { ...s, moves: s.moves.filter((m) => !own(m)) }, list = [];
@@ -74,5 +74,5 @@ export function fundFrom(a) {
   } catch { return null; }
 }
 
-// Адрес страницы рядом с приложением: k/ клиенту, s/ спонсору
+// Адрес страницы рядом с приложением: k/ клиенту, s/ инвестору
 export const linkTo = (page, text, from = location.href) => new URL(`${page}/#${text}`, from.split('#')[0]).href;

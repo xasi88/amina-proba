@@ -1,6 +1,6 @@
 // Одно окно для вопросов и коротких форм, и подсказка внизу экрана.
-import { esc, pretty, grouped } from './screens/ui.js?v=aac93b11';
-import { parse } from './text.js?v=aac93b11';
+import { esc, pretty, grouped } from './screens/ui.js?v=85c8cc44';
+import { parse } from './text.js?v=85c8cc44';
 
 const $ = (s) => document.querySelector(s);
 const TYPE = { money: 'inputmode="numeric" maxlength="16"', int: 'inputmode="numeric" maxlength="3"', date: 'type="date" min="2000-01-01" max="2099-12-31"', text: 'maxlength="120"', shop: 'maxlength="40"', tel: 'type="tel" inputmode="tel" maxlength="24"', rate: 'inputmode="decimal" maxlength="5"' };

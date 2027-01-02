@@ -1,8 +1,8 @@
 // Досрочное закрытие (Т-123, Т-124): клиент принёс всё раньше срока, наценку берём за меньший срок, на остальное скидка.
 // Без экрана, проверяют тесты tests/dosrochno. В записи: total уже новый, early помнит прежний итог и платёж, которым закрыли.
-import { CONFIG } from './config.js?v=aac93b11';
-import { monthlyPayment } from './calc.js?v=aac93b11';
-import { dueOf, paidSum } from './pays.js?v=aac93b11';
+import { CONFIG } from './config.js?v=85c8cc44';
+import { monthlyPayment } from './calc.js?v=85c8cc44';
+import { dueOf, paidSum } from './pays.js?v=85c8cc44';
 
 const gotOf = (d) => d.down + paidSum(d);
 // На каком месяце пришёл клиент. День платежа ещё относится к своему месяцу

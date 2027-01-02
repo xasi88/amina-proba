@@ -1,4 +1,4 @@
-/* Страницы по ссылке: калькулятор клиента (k/) и страница спонсора (s/). Нижней панели и шестерёнки здесь нет. Цвета только из tokens.css */
+/* Страницы по ссылке: калькулятор клиента (k/) и страница инвестора (s/). Нижней панели и шестерёнки здесь нет. Цвета только из tokens.css */
 .guest { --nav: 0px; }
 .guest .bar { padding: 8px 0; }
 .guest .who i { white-space: normal; }
@@ -28,7 +28,7 @@
 }
 @media (min-width: 1430px) { .client .bar { padding-left: calc((100vw - 1240px) / 2); } }
 
-/* Спонсор: полосы «пришло» и «ушло», подпись сверху, полоса во всю ширину */
+/* Инвестор: полосы «пришло» и «ушло», подпись сверху, полоса во всю ширину */
 .flow li { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding: 8px 0; }
 .bars.flow i { grid-column: 1 / -1; height: 12px; }
 .flow.plus i b { background: var(--down); }

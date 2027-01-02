@@ -1,5 +1,5 @@
 // Общее для экранов: защита текста, даты, суммы, шапка, значки, полосы.
-import { num, parse, rub } from '../text.js?v=aac93b11';
+import { num, parse, rub } from '../text.js?v=85c8cc44';
 
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const NB = '\u00a0';
@@ -11,7 +11,7 @@ export const monthName = (s, big = false) => { const [y, m] = s.split('-').map(N
 export const plural = (n, one, few, many) => { const a = n % 100, b = n % 10; return a > 10 && a < 20 ? many : b === 1 ? one : b > 1 && b < 5 ? few : many; };
 export const count = (n) => `${n}${NB}${plural(n, 'рассрочка', 'рассрочки', 'рассрочек')}`;
 export const days = (n) => `${n}${NB}${plural(n, 'день', 'дня', 'дней')}`;
-// Когда спонсор получает доход (Т-105). Одни слова на карточке и в окне выбора
+// Когда инвестор получает доход (Т-105). Одни слова на карточке и в окне выбора
 export const WAYS = { part: 'Понемногу с каждой оплаты', first: 'Сначала вернуть цену товара' };
 export const signed = (x, plus = false) => `${x < 0 ? '\u2212' : plus && x ? '+' : ''}${rub(Math.abs(x))}`;
 

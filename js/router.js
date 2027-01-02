@@ -1,18 +1,18 @@
 // Разделы и адреса экранов. Калькулятор живёт в index.html, остальные экраны рисуются в #view.
-import { change, onOther, read } from './base.js?v=aac93b11';
-import { today } from './dates.js?v=aac93b11';
-import { build } from './deals.js?v=aac93b11';
-import { totals } from './money.js?v=aac93b11';
-import { actions, openCopy } from './actions.js?v=aac93b11';
-import { toast } from './dialog.js?v=aac93b11';
-import { broken } from './screens/ui.js?v=aac93b11';
-import { TABS, listScreen, rows } from './screens/list.js?v=aac93b11';
-import { fundMonthScreen, pickPeriod, statsScreen } from './screens/stats.js?v=aac93b11';
-import { dealScreen, monthScreen } from './screens/deal.js?v=aac93b11';
-import { cashScreen, fundScreen, fundsScreen } from './screens/money.js?v=aac93b11';
-import { newsScreen, settingsScreen } from './screens/settings.js?v=aac93b11';
-import { rateText } from './text.js?v=aac93b11';
-import { blank, check, formScreen, fromDeal, typed } from './screens/form.js?v=aac93b11';
+import { change, onOther, read } from './base.js?v=85c8cc44';
+import { today } from './dates.js?v=85c8cc44';
+import { build } from './deals.js?v=85c8cc44';
+import { totals } from './money.js?v=85c8cc44';
+import { actions, openCopy } from './actions.js?v=85c8cc44';
+import { toast } from './dialog.js?v=85c8cc44';
+import { broken } from './screens/ui.js?v=85c8cc44';
+import { TABS, listScreen, rows } from './screens/list.js?v=85c8cc44';
+import { fundMonthScreen, pickPeriod, statsScreen } from './screens/stats.js?v=85c8cc44';
+import { dealScreen, monthScreen } from './screens/deal.js?v=85c8cc44';
+import { cashScreen, fundScreen, fundsScreen } from './screens/money.js?v=85c8cc44';
+import { newsScreen, settingsScreen } from './screens/settings.js?v=85c8cc44';
+import { rateText } from './text.js?v=85c8cc44';
+import { blank, check, formScreen, fromDeal, typed } from './screens/form.js?v=85c8cc44';
 
 const $ = (s) => document.querySelector(s);
 const view = $('#view');

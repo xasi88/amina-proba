@@ -1,11 +1,11 @@
 // Рассрочка: проверка формы, условия, правка, поиск. Оплаты в pays.js, память в base.js.
 // Условия хранятся готовыми: сменятся ставки калькулятора, старые рассрочки останутся как были.
-import { calculate } from './calc.js?v=aac93b11';
-import { CONFIG } from './config.js?v=aac93b11';
-import { addMonths, isDate } from './dates.js?v=aac93b11';
-import { DOC, ME, newId } from './base.js?v=aac93b11';
-import { keepDues, paidSum, setDay } from './pays.js?v=aac93b11';
-import { parse, parseRate, reason } from './text.js?v=aac93b11';
+import { calculate } from './calc.js?v=85c8cc44';
+import { CONFIG } from './config.js?v=85c8cc44';
+import { addMonths, isDate } from './dates.js?v=85c8cc44';
+import { DOC, ME, newId } from './base.js?v=85c8cc44';
+import { keepDues, paidSum, setDay } from './pays.js?v=85c8cc44';
+import { parse, parseRate, reason } from './text.js?v=85c8cc44';
 
 const TERMS = ['price', 'down', 'months', 'rate'], SHUT = 'Закрыта досрочно. Сначала отмените закрытие в карточке';
 

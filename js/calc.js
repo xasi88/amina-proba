@@ -1,6 +1,6 @@
 // Математика калькулятора: без экрана. Проверяют тесты в tests/.
 // Деньги: целые рубли. Дроби считаются целыми числами BigInt, поэтому округление не ошибается.
-import { CONFIG } from './config.js?v=aac93b11';
+import { CONFIG } from './config.js?v=85c8cc44';
 
 const isWhole = (x) => Number.isSafeInteger(x);
 const no = (why, more = {}) => ({ ok: false, why, ...more });

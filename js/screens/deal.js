@@ -1,13 +1,13 @@
 // Карточка рассрочки, экран одного месяца, история правок.
-import { percent, rub, term, waLink } from '../text.js?v=aac93b11';
-import { tel } from '../deals.js?v=aac93b11';
-import { remind } from '../remind.js?v=aac93b11';
-import { addMonths } from '../dates.js?v=aac93b11';
-import { logOf, payDay, status } from '../pays.js?v=aac93b11';
-import { canEarly } from '../early.js?v=aac93b11';
-import { income } from '../money.js?v=aac93b11';
-import { ME } from '../base.js?v=aac93b11';
-import { day, days, esc, head, line, money, next, pen, progress, short } from './ui.js?v=aac93b11';
+import { percent, rub, term, waLink } from '../text.js?v=85c8cc44';
+import { tel } from '../deals.js?v=85c8cc44';
+import { remind } from '../remind.js?v=85c8cc44';
+import { addMonths } from '../dates.js?v=85c8cc44';
+import { logOf, payDay, status } from '../pays.js?v=85c8cc44';
+import { canEarly } from '../early.js?v=85c8cc44';
+import { income } from '../money.js?v=85c8cc44';
+import { ME } from '../base.js?v=85c8cc44';
+import { day, days, esc, head, line, money, next, pen, progress, short } from './ui.js?v=85c8cc44';
 
 const WHAT = { add: 'Оплата записана', edit: 'Оплата изменена', del: 'Оплата удалена', due: 'Срок перенесён', day: 'Число оплаты изменено', early: 'Закрыта досрочно', open: 'Закрытие отменено', note: 'Комментарий', terms: 'Условия изменены' };
 const say = (x) => (x.price !== undefined ? `цена ${rub(x.price)}, взнос ${rub(x.down)}, ${term(x.months)} по ${rub(x.payment)}${x.rate === undefined ? '' : `, наценка ${percent(x.rate)} в месяц`}, всего ${rub(x.total)}, дата ${day(x.date)}` : x.sum === undefined ? day(x.date) : `${rub(x.sum)}, ${day(x.date)}`);
@@ -31,7 +31,7 @@ export function dealScreen(s, d, today) {
       ${man(d, x, s.seller, 'Клиент', 'клиенту', d.name, d.phone)}${d.doc?.gname ? man(d, x, s.seller, 'Поручитель', 'поручителю', d.doc.gname, d.doc.gphone, true) : ''}
       <button class="btn wide" type="button" data-do="deed" data-id="${d.id}">Договор</button>
       ${e ? `<h2>Досрочное закрытие</h2>
-      <dl class="facts">${line('Посчитали за', term(e.months))}${money('По договору было', e.was)}${money('Скидка', e.was - d.total)}${money('Прибыль', income(d))}${who.id === ME ? '' : line(`Из неё спонсору, ${who.share}%`, rub(Math.floor((income(d) * who.share) / 100)))}</dl>` : ''}
+      <dl class="facts">${line('Посчитали за', term(e.months))}${money('По договору было', e.was)}${money('Скидка', e.was - d.total)}${money('Прибыль', income(d))}${who.id === ME ? '' : line(`Из неё инвестору, ${who.share}%`, rub(Math.floor((income(d) * who.share) / 100)))}</dl>` : ''}
       <h2>Условия</h2>
       ${o ? `<button class="go" type="button" data-do="due" data-id="${d.id}" data-n="${o.n}" data-scope="all"><span>Число оплаты<b>${payDay(d, o.n)}-го числа каждого месяца</b></span>${next}</button>` : ''}
       <dl class="facts">${line('Платёж', `${rub(d.payment)}, ${term(d.months)}`)}${line('Дата продажи', day(d.date))}${money('Стоимость товара', d.price)}${money('Первый взнос', d.down)}${d.rate === undefined ? '' : line('Наценка в месяц', `${percent(d.rate)} на остаток`)}${money('Всего', d.total)}${money('Доход', income(d))}</dl>

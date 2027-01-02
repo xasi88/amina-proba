@@ -1,8 +1,8 @@
-// Касса, спонсоры, итоги. Без экрана, проверяют тесты. Деньги: целые рубли.
-import { addMonths } from './dates.js?v=aac93b11';
-import { ME } from './base.js?v=aac93b11';
-import { status } from './pays.js?v=aac93b11';
-import { monthName } from './screens/ui.js?v=aac93b11';
+// Касса, инвесторы, итоги. Без экрана, проверяют тесты. Деньги: целые рубли.
+import { addMonths } from './dates.js?v=85c8cc44';
+import { ME } from './base.js?v=85c8cc44';
+import { status } from './pays.js?v=85c8cc44';
+import { monthName } from './screens/ui.js?v=85c8cc44';
 
 export const KINDS = {
   invest: { sign: 1, name: 'Вложил' },
@@ -26,14 +26,14 @@ export function flow(s) {
 }
 export const balance = (s) => sum(flow(s), (r) => r.sum);
 
-// Доход приходит с оплатами. Как, решает условие спонсора (way, Т-105):
+// Доход приходит с оплатами. Как, решает условие инвестора (way, Т-105):
 // part (обычно): понемногу с каждой оплаты, внесли половину цены, пришла половина дохода.
 // first: сначала клиент возвращает вложенное, доход идёт после
 export const income = (d) => d.total - d.price;
 export const cameIncome = (d, got, way) => (way === 'first' ? Math.max(0, got - d.price) : Math.floor((income(d) * got) / d.total));
 
 // turn: его деньги в обороте, клиенты их ещё не вернули. expect: прибыль, которую он с них ещё получит (Т-121).
-// Карточка спонсора. earned его доход с пришедших денег, due ещё не выплачено, free свободные деньги.
+// Карточка инвестора. earned его доход с пришедших денег, due ещё не выплачено, free свободные деньги.
 export function sponsor(s, id, day) {
   const who = s.sponsors.find((x) => x.id === id);
   const deals = s.deals.filter((d) => d.sponsor === id).map((d) => ({ d, s: status(d, day) }));
@@ -70,7 +70,7 @@ export function totals(s, day) {
 const span = (day, from, n, fn) => Array.from({ length: n }, (_, i) => { const month = addMonths(day.slice(0, 7) + '-01', from + i).slice(0, 7); return { month, sum: fn(month) }; });
 // Сколько ждём: что ещё не оплачено, по срокам. Просроченное сюда не входит
 export const ahead = (deals, day, n = 6) => { const rows = deals.flatMap((d) => status(d, day).rows).filter((r) => r.left && r.state !== 'late'); return span(day, 0, n, (m) => sum(rows.filter((r) => r.due.slice(0, 7) === m), (r) => r.left)); };
-// Спонсора нет: его рассрочки становятся моими, записи о его деньгах уходят. Моя забранная доля остаётся моей
+// Инвестора нет: его рассрочки становятся моими, записи о его деньгах уходят. Моя забранная доля остаётся моей
 export function dropSponsor(s, id) {
   if (id === ME) throw new Error('Свою карточку не удаляем');
   for (const d of s.deals) if (d.sponsor === id) d.sponsor = ME;

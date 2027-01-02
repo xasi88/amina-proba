@@ -1,10 +1,10 @@
 // Раздел «Рассрочки»: сколько должны, отбор, поиск, список. Статистика: `stats.js`.
-import { rub } from '../text.js?v=aac93b11';
-import { search } from '../deals.js?v=aac93b11';
-import { totals } from '../money.js?v=aac93b11';
-import { hasPrimer } from '../primer.js?v=aac93b11';
-import { days, empty, esc, head, line, next, short } from './ui.js?v=aac93b11';
-import { statsLink } from './stats.js?v=aac93b11';
+import { rub } from '../text.js?v=85c8cc44';
+import { search } from '../deals.js?v=85c8cc44';
+import { totals } from '../money.js?v=85c8cc44';
+import { hasPrimer } from '../primer.js?v=85c8cc44';
+import { days, empty, esc, head, line, next, short } from './ui.js?v=85c8cc44';
+import { statsLink } from './stats.js?v=85c8cc44';
 
 export const TABS = { all: 'Все', late: 'Просрочили', ok: 'Платят', done: 'Закрыты' };
 const RANK = { late: 0, ok: 1, done: 2 };
