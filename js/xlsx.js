@@ -1,8 +1,8 @@
 // Таблица Excel без чужих библиотек: файл .xlsx это zip из нескольких текстов.
-import { status } from './pays.js?v=5f8c2e4b';
-import { ME } from './base.js?v=5f8c2e4b';
-import { flow } from './money.js?v=5f8c2e4b';
-import { books } from './books.js?v=5f8c2e4b';
+import { status } from './pays.js?v=aac93b11';
+import { ME } from './base.js?v=aac93b11';
+import { flow } from './money.js?v=aac93b11';
+import { books } from './books.js?v=aac93b11';
 
 const enc = new TextEncoder();
 const TABLE = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });

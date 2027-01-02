@@ -1,12 +1,13 @@
 // Карточка рассрочки, экран одного месяца, история правок.
-import { percent, rub, term, waLink } from '../text.js?v=5f8c2e4b';
-import { tel } from '../deals.js?v=5f8c2e4b';
-import { addMonths } from '../dates.js?v=5f8c2e4b';
-import { logOf, payDay, status } from '../pays.js?v=5f8c2e4b';
-import { canEarly } from '../early.js?v=5f8c2e4b';
-import { income } from '../money.js?v=5f8c2e4b';
-import { ME } from '../base.js?v=5f8c2e4b';
-import { day, days, esc, head, line, money, next, pen, progress, short } from './ui.js?v=5f8c2e4b';
+import { percent, rub, term, waLink } from '../text.js?v=aac93b11';
+import { tel } from '../deals.js?v=aac93b11';
+import { remind } from '../remind.js?v=aac93b11';
+import { addMonths } from '../dates.js?v=aac93b11';
+import { logOf, payDay, status } from '../pays.js?v=aac93b11';
+import { canEarly } from '../early.js?v=aac93b11';
+import { income } from '../money.js?v=aac93b11';
+import { ME } from '../base.js?v=aac93b11';
+import { day, days, esc, head, line, money, next, pen, progress, short } from './ui.js?v=aac93b11';
 
 const WHAT = { add: 'Оплата записана', edit: 'Оплата изменена', del: 'Оплата удалена', due: 'Срок перенесён', day: 'Число оплаты изменено', early: 'Закрыта досрочно', open: 'Закрытие отменено', note: 'Комментарий', terms: 'Условия изменены' };
 const say = (x) => (x.price !== undefined ? `цена ${rub(x.price)}, взнос ${rub(x.down)}, ${term(x.months)} по ${rub(x.payment)}${x.rate === undefined ? '' : `, наценка ${percent(x.rate)} в месяц`}, всего ${rub(x.total)}, дата ${day(x.date)}` : x.sum === undefined ? day(x.date) : `${rub(x.sum)}, ${day(x.date)}`);
@@ -15,10 +16,8 @@ export const WORD = { paid: 'Оплачен', short: 'Внёс не всё, ос
 // Сумма месяца: сколько ждём или сколько пришло. Закрыли раньше: ненужный платёж зачёркнут
 export const due = (r) => (r.state === 'off' ? `<s>${rub(r.sum)}</s>` : rub(r.left || r.paid));
 
-const remind = (d, s) => {
-  const late = s.kind === 'late', sum = late ? s.lateSum : s.open.left;
-  return waLink(tel(d.phone), `Здравствуйте, ${d.name}. Напоминаю о платеже за «${d.goods}»: ${rub(sum)}, срок ${late ? 'был ' : ''}${day(s.open.due)}.`.replaceAll('\u00a0', ' '));
-};
+// Клиент и поручитель: у каждого своя кнопка на его номер (Т-125). Номера нет: зовём дописать
+const man = (d, x, seller, role, whom, name, phone, helper) => `<section class="man"><p>${role}<b>${esc(name)}</b>${phone ? `<span>${esc(phone)}</span>` : ''}</p>${phone ? `<div class="pair"><a class="btn" href="tel:+${tel(phone)}" aria-label="Позвонить ${whom}">Позвонить</a><a class="btn" href="${esc(waLink(tel(phone), x.open ? remind(d, x, seller, helper) : ''))}" target="_blank" rel="noopener" aria-label="${x.open ? 'Напомнить' : 'WhatsApp'} ${whom}">${x.open ? 'Напомнить' : 'WhatsApp'}</a></div>` : `<a class="btn wide" href="#/izmenit/${d.id}">Добавить телефон</a>`}</section>`;
 
 export function dealScreen(s, d, today) {
   const x = status(d, today), o = x.open, e = d.early, who = s.sponsors.find((y) => y.id === d.sponsor);
@@ -29,13 +28,13 @@ export function dealScreen(s, d, today) {
       ${progress(x.got, d.total, `Внёс ${rub(x.got)} из ${rub(d.total)}`)}
       ${o ? `<button class="btn main wide" type="button" data-do="pay" data-id="${d.id}">Оплатил</button>` : ''}
       ${canEarly(d, today) ? `<button class="btn wide" type="button" data-do="early" data-id="${d.id}">Закрыть досрочно</button>` : ''}
-      ${d.phone ? `<div class="pair"><a class="btn" href="tel:+${tel(d.phone)}">Позвонить</a>${o ? `<a class="btn" href="${esc(remind(d, x))}" target="_blank" rel="noopener">Напомнить</a>` : `<a class="btn" href="${waLink(tel(d.phone))}" target="_blank" rel="noopener">WhatsApp</a>`}</div>` : ''}
+      ${man(d, x, s.seller, 'Клиент', 'клиенту', d.name, d.phone)}${d.doc?.gname ? man(d, x, s.seller, 'Поручитель', 'поручителю', d.doc.gname, d.doc.gphone, true) : ''}
       <button class="btn wide" type="button" data-do="deed" data-id="${d.id}">Договор</button>
       ${e ? `<h2>Досрочное закрытие</h2>
       <dl class="facts">${line('Посчитали за', term(e.months))}${money('По договору было', e.was)}${money('Скидка', e.was - d.total)}${money('Прибыль', income(d))}${who.id === ME ? '' : line(`Из неё спонсору, ${who.share}%`, rub(Math.floor((income(d) * who.share) / 100)))}</dl>` : ''}
       <h2>Условия</h2>
       ${o ? `<button class="go" type="button" data-do="due" data-id="${d.id}" data-n="${o.n}" data-scope="all"><span>Число оплаты<b>${payDay(d, o.n)}-го числа каждого месяца</b></span>${next}</button>` : ''}
-      <dl class="facts">${line('Платёж', `${rub(d.payment)}, ${term(d.months)}`)}${line('Дата продажи', day(d.date))}${d.phone ? line('Телефон', esc(d.phone)) : ''}${d.doc?.gname ? line('Поручитель', esc(d.doc.gname)) : ''}${d.doc?.gphone ? line('Его телефон', `<a href="tel:+${tel(d.doc.gphone)}">${esc(d.doc.gphone)}</a>`) : ''}${money('Стоимость товара', d.price)}${money('Первый взнос', d.down)}${d.rate === undefined ? '' : line('Наценка в месяц', `${percent(d.rate)} на остаток`)}${money('Всего', d.total)}${money('Доход', income(d))}</dl>
+      <dl class="facts">${line('Платёж', `${rub(d.payment)}, ${term(d.months)}`)}${line('Дата продажи', day(d.date))}${money('Стоимость товара', d.price)}${money('Первый взнос', d.down)}${d.rate === undefined ? '' : line('Наценка в месяц', `${percent(d.rate)} на остаток`)}${money('Всего', d.total)}${money('Доход', income(d))}</dl>
       <a class="go" href="#/s/${who.id}"><span>На чьи деньги<b>${esc(who.name)}</b></span>${next}</a>
     </div><div>
       <h2>Платежи</h2>

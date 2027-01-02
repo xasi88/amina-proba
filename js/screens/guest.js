@@ -1,10 +1,10 @@
 // Экран спонсора: сколько заработал, где его деньги, рассрочки, все движения. Кнопок для изменений нет.
 // Числа считают те же функции, что и карточку спонсора в приложении. Имён клиентов в данных нет: вместо них товар.
-import { rub, term } from '../text.js?v=5f8c2e4b';
-import { ahead, flow, income, sponsor } from '../money.js?v=5f8c2e4b';
-import { monthRows, till } from '../books.js?v=5f8c2e4b';
-import { WORD, due } from './deal.js?v=5f8c2e4b';
-import { WAYS, day, days, empty, esc, head, line, money, monthName, months, progress, short, signed, working } from './ui.js?v=5f8c2e4b';
+import { rub, term } from '../text.js?v=aac93b11';
+import { ahead, flow, income, sponsor } from '../money.js?v=aac93b11';
+import { monthRows, till } from '../books.js?v=aac93b11';
+import { WORD, due } from './deal.js?v=aac93b11';
+import { WAYS, day, days, empty, esc, head, line, money, monthName, months, progress, short, signed, working } from './ui.js?v=aac93b11';
 
 const open = (cls, top, body) => `<li><details><summary class="${cls}">${top}</summary><div class="body">${body}</div></details></li>`;
 

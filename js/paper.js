@@ -1,11 +1,11 @@
 // Окно с договором: отправить, распечатать, сохранить. Файлы готовы до нажатия: иначе телефон не даст их отправить.
-import { brief, deed } from './deed.js?v=5f8c2e4b';
-import { tel } from './deals.js?v=5f8c2e4b';
-import { today } from './dates.js?v=5f8c2e4b';
-import { waLink } from './text.js?v=5f8c2e4b';
-import { drawSheets, joined } from './sheet.js?v=5f8c2e4b';
-import { pdf } from './pdf.js?v=5f8c2e4b';
-import { toast } from './dialog.js?v=5f8c2e4b';
+import { brief, deed } from './deed.js?v=aac93b11';
+import { tel } from './deals.js?v=aac93b11';
+import { today } from './dates.js?v=aac93b11';
+import { waLink } from './text.js?v=aac93b11';
+import { drawSheets, joined } from './sheet.js?v=aac93b11';
+import { pdf } from './pdf.js?v=aac93b11';
+import { toast } from './dialog.js?v=aac93b11';
 
 const $ = (s) => document.querySelector(s);
 const win = $('#deed'), paper = $('#paper');
@@ -27,7 +27,12 @@ export async function openDeed(d, seller) {
   Object.assign($('#deed-png'), { href: url(png), download: `${name}.png` });
   Object.assign($('#deed-pdf'), { href: url(file), download: file.name });
   // Номера нет: WhatsApp сам спросит, кому отправить
-  $('#deed-wa').href = waLink(tel(d.phone), brief(d, seller, today()));
+  const say = brief(d, seller, today()), helper = d.doc?.gname;
+  $('#deed-wa').href = waLink(tel(d.phone), say);
+  $('#deed-wa').textContent = helper ? 'WhatsApp клиенту' : 'Условия в WhatsApp';
+  // Поручителю те же условия: он сторона договора (Т-126)
+  $('#deed-wa2').hidden = !helper; win.classList.toggle('duo', !!helper);
+  $('#deed-wa2').href = helper ? waLink(tel(d.doc.gphone), say) : '#';
   $('#deed-send').hidden = !navigator.canShare?.({ files: [file] });
   win.showModal(); win.scrollTop = 0;
 }

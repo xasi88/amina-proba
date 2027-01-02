@@ -1,14 +1,14 @@
 // Экран калькулятора: процент, совет, отправка. Поля с ползунками: sliders.js, расчёт: calc.js.
-import { CONFIG } from './config.js?v=5f8c2e4b';
-import { adviceMonths, calculate } from './calc.js?v=5f8c2e4b';
-import { rub, parse, parseRate, percent, rateText, reason, clientText, waLink } from './text.js?v=5f8c2e4b';
-import { cardEvents } from './card.js?v=5f8c2e4b';
-import { drawTag, fitTag, sliders, usualDown } from './sliders.js?v=5f8c2e4b';
-import { load, save } from './store.js?v=5f8c2e4b';
-import { newDeal } from './router.js?v=5f8c2e4b';
-import { applyTheme } from './prefs.js?v=5f8c2e4b';
-import { clip } from './dialog.js?v=5f8c2e4b';
-import { sendClient } from './share.js?v=5f8c2e4b';
+import { CONFIG } from './config.js?v=aac93b11';
+import { adviceMonths, calculate } from './calc.js?v=aac93b11';
+import { rub, parse, parseRate, percent, rateText, reason, clientText, waLink } from './text.js?v=aac93b11';
+import { cardEvents } from './card.js?v=aac93b11';
+import { drawTag, fitTag, sliders, usualDown } from './sliders.js?v=aac93b11';
+import { load, save } from './store.js?v=aac93b11';
+import { newDeal } from './router.js?v=aac93b11';
+import { applyTheme } from './prefs.js?v=aac93b11';
+import { clip } from './dialog.js?v=aac93b11';
+import { sendClient } from './share.js?v=aac93b11';
 
 const $ = (s) => document.querySelector(s);
 const start = (price) => ({ price, down: String(usualDown(parse(price) || 0)), months: String(CONFIG.months.start), rate: rateText(CONFIG.rate) });

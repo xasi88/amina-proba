@@ -1,7 +1,7 @@
 // Выдуманные записи для показа. Настоящих людей и телефонов здесь нет: кода 000 не бывает. Все номера записей начинаются с PRE.
-import { calculate } from './calc.js?v=5f8c2e4b';
-import { ME } from './base.js?v=5f8c2e4b';
-import { addMonths, iso } from './dates.js?v=5f8c2e4b';
+import { calculate } from './calc.js?v=aac93b11';
+import { ME } from './base.js?v=aac93b11';
+import { addMonths, iso } from './dates.js?v=aac93b11';
 
 export const PRE = 'primer-';
 // имя, товар, цена, взнос, срок, месяцев назад, сдвиг дня, оплат, спонсор
@@ -13,6 +13,9 @@ const RAW = [
   ['Адам Джабраилов', 'iPhone 15', 47000, 11500, 6, 7, -3, 6, ME], ['Хеда Арсанова', 'Стиральная машина', 38000, 9000, 6, 3, 8, 2, 'umar'],
   ['Турпал Ибрагимов', 'iPhone 17 Pro Max', 124000, 24000, 12, 10, -9, 9, 'beslan'], ['Марьям Висаева', 'iPad 11', 36000, 9000, 6, 2, 14, 1, ME],
 ];
+// У кого есть поручитель: номер строки выше, имя
+const HELP = { 0: 'Шамиль Исаев', 3: 'Ахмед Саидов', 6: 'Тимур Хасанов', 8: 'Руслан Джабраилов' };
+const help = (i) => (HELP[i] ? { doc: { pass: '', addr: '', gname: HELP[i], gphone: `+7 000 000-01-${String(i + 1).padStart(2, '0')}`, gpass: '', gaddr: '' } } : {});
 const shift = (date, days) => { const [y, m, d] = date.split('-').map(Number); return iso(new Date(y, m - 1, d + days)); };
 const who = (x) => (x === ME ? ME : PRE + x);
 
@@ -20,7 +23,7 @@ export function addPrimer(s, day) {
   RAW.forEach(([name, goods, cost, first, term, ago, days, done, sponsor], i) => {
     const { price, down, months, payment, total } = calculate(cost, first, term), date = shift(addMonths(day, -ago), days);
     const pays = Array.from({ length: done }, (_, k) => ({ id: `${PRE}p${i}-${k}`, sum: payment - (i === 7 && k === done - 1 ? 4000 : 0), date: addMonths(date, k + 1), note: '' }));
-    s.deals.push({ id: `${PRE}d${i}`, made: `${date}T12:00:00.000Z`, name, phone: `+7 000 000-00-${String(i + 1).padStart(2, '0')}`, goods, date, price, down, months, payment, total, sponsor: who(sponsor), pays, dues: {}, log: [] });
+    s.deals.push({ id: `${PRE}d${i}`, made: `${date}T12:00:00.000Z`, name, phone: `+7 000 000-00-${String(i + 1).padStart(2, '0')}`, goods, date, price, down, months, payment, total, sponsor: who(sponsor), ...help(i), pays, dues: {}, log: [] });
   });
   const start = addMonths(day, -11);
   for (const [id, name] of [['umar', 'Умар'], ['beslan', 'Беслан']]) s.sponsors.push({ id: PRE + id, name, phone: '', share: 50, start });

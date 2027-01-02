@@ -1,11 +1,11 @@
 // Страница клиента (k/): он сам двигает цену, взнос и срок. Условия продавца лежат в ссылке, записей здесь нет.
-import { calculate, schedule } from './calc.js?v=5f8c2e4b';
-import { addMonths, today } from './dates.js?v=5f8c2e4b';
-import { clientFrom, unpack } from './links.js?v=5f8c2e4b';
-import { drawTag, fitTag, sliders, usualDown } from './sliders.js?v=5f8c2e4b';
-import { reason, rub, term, waLink } from './text.js?v=5f8c2e4b';
-import { applyTheme } from './prefs.js?v=5f8c2e4b';
-import { day, empty } from './screens/ui.js?v=5f8c2e4b';
+import { calculate, schedule } from './calc.js?v=aac93b11';
+import { addMonths, today } from './dates.js?v=aac93b11';
+import { clientFrom, unpack } from './links.js?v=aac93b11';
+import { drawTag, fitTag, sliders, usualDown } from './sliders.js?v=aac93b11';
+import { reason, rub, term, waLink } from './text.js?v=aac93b11';
+import { applyTheme } from './prefs.js?v=aac93b11';
+import { day, empty } from './screens/ui.js?v=aac93b11';
 
 const $ = (s) => document.querySelector(s);
 const x = clientFrom(await unpack(location.hash));

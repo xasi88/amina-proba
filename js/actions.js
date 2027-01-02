@@ -1,19 +1,19 @@
 // Действия кнопок (data-do). Меняют записи через base.change, экран перерисовывает router.
-import { ME, change, copyText, newId, parseCopy, read, restore } from './base.js?v=5f8c2e4b';
-import { iso, today, isDate } from './dates.js?v=5f8c2e4b';
-import { addPay, delPay, dueError, dueOf, editPay, moveDay, moveDue, payErrors, status } from './pays.js?v=5f8c2e4b';
-import { closeEarly, earlyErrors, earlyMonths, offer, reopen, result } from './early.js?v=5f8c2e4b';
-import { KINDS, balance, dropSponsor, sponsor } from './money.js?v=5f8c2e4b';
-import { leftOf, moveErrors } from './books.js?v=5f8c2e4b';
-import { WAYS, line, money, monthName } from './screens/ui.js?v=5f8c2e4b';
-import { addPrimer, dropPrimer, hasPrimer } from './primer.js?v=5f8c2e4b';
-import { sheets, workbook } from './xlsx.js?v=5f8c2e4b';
-import { tel } from './deals.js?v=5f8c2e4b';
-import { rub, term } from './text.js?v=5f8c2e4b';
-import { ask, toast } from './dialog.js?v=5f8c2e4b';
-import { openDeed } from './paper.js?v=5f8c2e4b';
-import { sendFund } from './share.js?v=5f8c2e4b';
-import { ding, prefs, setPref } from './prefs.js?v=5f8c2e4b';
+import { ME, change, copyText, newId, parseCopy, read, restore } from './base.js?v=aac93b11';
+import { iso, today, isDate } from './dates.js?v=aac93b11';
+import { addPay, delPay, dueError, dueOf, editPay, moveDay, moveDue, payErrors, status } from './pays.js?v=aac93b11';
+import { closeEarly, earlyErrors, earlyMonths, offer, reopen, result } from './early.js?v=aac93b11';
+import { KINDS, balance, dropSponsor, sponsor } from './money.js?v=aac93b11';
+import { leftOf, moveErrors } from './books.js?v=aac93b11';
+import { WAYS, line, money, monthName } from './screens/ui.js?v=aac93b11';
+import { addPrimer, dropPrimer, hasPrimer } from './primer.js?v=aac93b11';
+import { sheets, workbook } from './xlsx.js?v=aac93b11';
+import { tel } from './deals.js?v=aac93b11';
+import { rub, term } from './text.js?v=aac93b11';
+import { ask, toast } from './dialog.js?v=aac93b11';
+import { openDeed } from './paper.js?v=aac93b11';
+import { sendFund } from './share.js?v=aac93b11';
+import { ding, prefs, setPref } from './prefs.js?v=aac93b11';
 
 const now = () => { const d = new Date(); return `${iso(d)}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 const deal = (s, id) => s.deals.find((d) => d.id === id);

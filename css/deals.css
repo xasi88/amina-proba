@@ -24,6 +24,11 @@
 #view h2, #ask h2, #ways h2, #share h2 { font-size: var(--f-m); font-weight: 700; }
 #view h2 { margin: 24px 0 8px; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+/* Клиент и поручитель: имя, номер и кнопки */
+.man { margin-top: 12px; padding: 12px 16px 16px; background: var(--panel); border-radius: var(--r); }
+.man p { color: var(--text-2); }
+.man b, .man span { display: block; overflow-wrap: anywhere; }
+.man b { color: var(--text); font-weight: 600; }
 .btn.danger { border-color: var(--bad); color: var(--bad); }
 .empty { padding: 24px 0; max-width: 44ch; }
 #view .empty h2 { margin-top: 0; font-size: var(--f-l); }

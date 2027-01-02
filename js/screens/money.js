@@ -1,11 +1,11 @@
 // Раздел «Спонсоры»: касса, карточки, движения денег.
-import { rub } from '../text.js?v=5f8c2e4b';
-import { ME } from '../base.js?v=5f8c2e4b';
-import { ahead, balance, flow, sponsor } from '../money.js?v=5f8c2e4b';
-import { books, myShare, till } from '../books.js?v=5f8c2e4b';
-import { monthList, statsLink } from './stats.js?v=5f8c2e4b';
-import { row } from './list.js?v=5f8c2e4b';
-import { WAYS, count, day, empty, esc, head, line, money, months, next, progress, signed, working } from './ui.js?v=5f8c2e4b';
+import { rub } from '../text.js?v=aac93b11';
+import { ME } from '../base.js?v=aac93b11';
+import { ahead, balance, flow, sponsor } from '../money.js?v=aac93b11';
+import { books, myShare, till } from '../books.js?v=aac93b11';
+import { monthList, statsLink } from './stats.js?v=aac93b11';
+import { row } from './list.js?v=aac93b11';
+import { WAYS, count, day, empty, esc, head, line, money, months, next, progress, signed, working } from './ui.js?v=aac93b11';
 
 const card = (x, can, t) => `<li><a class="fund" href="#/s/${x.who.id}"><span class="top-l"><b>${esc(x.who.name)}</b>${next}</span>
     <span class="nums"><span><i>${t.cash < 0 ? 'Не хватает' : 'В кассе'}</i><b>${rub(Math.abs(t.cash))}</b></span><span><i>${x.who.id === ME ? 'Мой доход' : 'К выплате'}</i><b>${rub(x.who.id === ME ? x.earned + x.others : x.due)}</b></span></span>

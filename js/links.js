@@ -1,12 +1,12 @@
 // Ссылки для чужих людей (Т-117, Т-118). Сервера нет: всё, что видит человек, лежит в самой ссылке после «#».
 // Эта часть адреса на сервер не уходит. Проверяют тесты tests/ssylki.
 // Первое число в данных: номер вида записи. Старые ссылки уже у людей: прежний вид читать всегда, для нового брать новый номер.
-import { CONFIG } from './config.js?v=5f8c2e4b';
-import { leastDown } from './calc.js?v=5f8c2e4b';
-import { addDays, daysBetween, isDate } from './dates.js?v=5f8c2e4b';
-import { ME, empty, good } from './base.js?v=5f8c2e4b';
-import { tel } from './deals.js?v=5f8c2e4b';
-import { till } from './books.js?v=5f8c2e4b';
+import { CONFIG } from './config.js?v=aac93b11';
+import { leastDown } from './calc.js?v=aac93b11';
+import { addDays, daysBetween, isDate } from './dates.js?v=aac93b11';
+import { ME, empty, good } from './base.js?v=aac93b11';
+import { tel } from './deals.js?v=aac93b11';
+import { till } from './books.js?v=aac93b11';
 
 const LONG = 40; // знаков в имени и названии магазина
 const through = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
