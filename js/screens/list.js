@@ -1,10 +1,10 @@
 // Раздел «Рассрочки»: сколько должны, отбор, поиск, список. Статистика: `stats.js`.
-import { rub } from '../text.js?v=7cc8405d';
-import { search } from '../deals.js?v=7cc8405d';
-import { totals } from '../money.js?v=7cc8405d';
-import { hasPrimer } from '../primer.js?v=7cc8405d';
-import { days, empty, esc, head, line, next, short } from './ui.js?v=7cc8405d';
-import { statsLink } from './stats.js?v=7cc8405d';
+import { rub } from '../text.js?v=5f8c2e4b';
+import { search } from '../deals.js?v=5f8c2e4b';
+import { totals } from '../money.js?v=5f8c2e4b';
+import { hasPrimer } from '../primer.js?v=5f8c2e4b';
+import { days, empty, esc, head, line, next, short } from './ui.js?v=5f8c2e4b';
+import { statsLink } from './stats.js?v=5f8c2e4b';
 
 export const TABS = { all: 'Все', late: 'Просрочили', ok: 'Платят', done: 'Закрыты' };
 const RANK = { late: 0, ok: 1, done: 2 };
@@ -14,7 +14,7 @@ const order = (a, b) => RANK[a.s.kind] - RANK[b.s.kind] || (a.s.kind === 'done' 
 export function row({ d, s }) {
   const o = s.open;
   const mark = s.kind === 'done' ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3"/></svg>' : `<b>${Number(o.due.slice(8))}</b><i>число</i>`;
-  const say = s.kind === 'done' ? 'Выплатил всё' : s.kind === 'late' ? `Просрочил ${days(s.lateDays)}, ждём ${rub(s.lateSum)}` : `Ждём ${rub(o.left)}, ${short(o.due)}`;
+  const say = d.early ? `Закрыл досрочно, ${short(d.early.date)}` : s.kind === 'done' ? 'Выплатил всё' : s.kind === 'late' ? `Просрочил ${days(s.lateDays)}, ждём ${rub(s.lateSum)}` : `Ждём ${rub(o.left)}, ${short(o.due)}`;
   return `<li><a class="deal ${s.kind}" href="#/r/${d.id}"><span class="when">${mark}</span><span class="who"><b>${esc(d.name)}</b><i>${esc(d.goods)}</i></span>
     <span class="pay"><b>${rub(s.kind === 'done' ? d.total : s.left)}</b><i>${s.kind === 'done' ? 'всего' : 'осталось'}</i></span><span class="next">${say}</span></a></li>`;
 }

@@ -1,12 +1,12 @@
 // Окно «ссылка готова» и вопросы перед ней: калькулятор для клиента (Т-117), страница спонсора (Т-118).
-import { CONFIG } from './config.js?v=7cc8405d';
-import { ME, read } from './base.js?v=7cc8405d';
-import { today } from './dates.js?v=7cc8405d';
-import { tel } from './deals.js?v=7cc8405d';
-import { clientData, fundData, linkTo, pack } from './links.js?v=7cc8405d';
-import { ask, clip } from './dialog.js?v=7cc8405d';
-import { parseRate, rateText, term, waLink } from './text.js?v=7cc8405d';
-import { day } from './screens/ui.js?v=7cc8405d';
+import { CONFIG } from './config.js?v=5f8c2e4b';
+import { ME, read } from './base.js?v=5f8c2e4b';
+import { today } from './dates.js?v=5f8c2e4b';
+import { tel } from './deals.js?v=5f8c2e4b';
+import { clientData, fundData, linkTo, pack } from './links.js?v=5f8c2e4b';
+import { ask, clip } from './dialog.js?v=5f8c2e4b';
+import { parseRate, rateText, term, waLink } from './text.js?v=5f8c2e4b';
+import { day } from './screens/ui.js?v=5f8c2e4b';
 
 const $ = (s) => document.querySelector(s);
 const win = $('#share');

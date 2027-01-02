@@ -1,18 +1,19 @@
 // Действия кнопок (data-do). Меняют записи через base.change, экран перерисовывает router.
-import { ME, change, copyText, newId, parseCopy, read, restore } from './base.js?v=7cc8405d';
-import { iso, today, isDate } from './dates.js?v=7cc8405d';
-import { addPay, delPay, dueError, dueOf, editPay, moveDue, payErrors, status } from './pays.js?v=7cc8405d';
-import { KINDS, balance, dropSponsor, sponsor } from './money.js?v=7cc8405d';
-import { leftOf, moveErrors } from './books.js?v=7cc8405d';
-import { WAYS, monthName } from './screens/ui.js?v=7cc8405d';
-import { addPrimer, dropPrimer, hasPrimer } from './primer.js?v=7cc8405d';
-import { sheets, workbook } from './xlsx.js?v=7cc8405d';
-import { tel } from './deals.js?v=7cc8405d';
-import { rub } from './text.js?v=7cc8405d';
-import { ask, toast } from './dialog.js?v=7cc8405d';
-import { openDeed } from './paper.js?v=7cc8405d';
-import { sendFund } from './share.js?v=7cc8405d';
-import { ding, prefs, setPref } from './prefs.js?v=7cc8405d';
+import { ME, change, copyText, newId, parseCopy, read, restore } from './base.js?v=5f8c2e4b';
+import { iso, today, isDate } from './dates.js?v=5f8c2e4b';
+import { addPay, delPay, dueError, dueOf, editPay, moveDay, moveDue, payErrors, status } from './pays.js?v=5f8c2e4b';
+import { closeEarly, earlyErrors, earlyMonths, offer, reopen, result } from './early.js?v=5f8c2e4b';
+import { KINDS, balance, dropSponsor, sponsor } from './money.js?v=5f8c2e4b';
+import { leftOf, moveErrors } from './books.js?v=5f8c2e4b';
+import { WAYS, line, money, monthName } from './screens/ui.js?v=5f8c2e4b';
+import { addPrimer, dropPrimer, hasPrimer } from './primer.js?v=5f8c2e4b';
+import { sheets, workbook } from './xlsx.js?v=5f8c2e4b';
+import { tel } from './deals.js?v=5f8c2e4b';
+import { rub, term } from './text.js?v=5f8c2e4b';
+import { ask, toast } from './dialog.js?v=5f8c2e4b';
+import { openDeed } from './paper.js?v=5f8c2e4b';
+import { sendFund } from './share.js?v=5f8c2e4b';
+import { ding, prefs, setPref } from './prefs.js?v=5f8c2e4b';
 
 const now = () => { const d = new Date(); return `${iso(d)}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 const deal = (s, id) => s.deals.find((d) => d.id === id);
@@ -42,6 +43,7 @@ export const actions = {
   },
   async editpay({ id, pay }) {
     const d = deal(read(), id), p = d.pays.find((x) => x.id === pay);
+    if (d.early) { toast('Рассрочка закрыта досрочно. Сначала отмените закрытие'); return; }
     const v = await ask({ title: 'Изменить оплату', text: 'Чтобы удалить оплату, поставьте сумму 0.', check: (x) => (x.sum === 0 ? {} : payErrors(d, x, today(), pay)),
       fields: [{ id: 'sum', label: 'Сумма, ₽', type: 'money', value: p.sum }, { id: 'date', label: 'Когда', type: 'date', value: p.date }, note('Причина, можно пусто')] });
     if (!v) return;
@@ -49,13 +51,41 @@ export const actions = {
     change((b) => (v.sum === 0 ? delPay(deal(b, id), pay, v.note, now()) : editPay(deal(b, id), pay, v, now())));
     toast(v.sum === 0 ? 'Оплата удалена' : 'Изменено');
   },
-  async due({ id, n }) {
-    const d = deal(read(), id), k = Number(n);
-    const v = await ask({ title: 'Перенести срок', text: 'До новой даты просрочки не будет.', check: (x) => { const e = dueError(d, k, x.date); return e ? { date: e } : {}; },
-      fields: [{ id: 'date', label: 'Новый срок', type: 'date', value: dueOf(d, k) }, note('Причина, можно пусто')] });
+  // Дата одного платежа или число оплаты с этого месяца и дальше (Т-122). scope: что выбрано сначала
+  async due({ id, n, scope = 'one' }) {
+    const d = deal(read(), id), k = Number(n), more = k < d.months;
+    const v = await ask({ title: 'Дата оплаты', text: `Платёж ${k} из ${d.months}. До новой даты просрочки не будет.`, check: (x) => { const e = dueError(d, k, x.date, x.scope === 'all'); return e ? { date: e } : {}; },
+      fields: [{ id: 'date', label: 'Новая дата', type: 'date', value: dueOf(d, k) },
+        ...(more ? [{ id: 'scope', label: 'Что меняем', type: 'pick', value: scope, options: [['one', 'Только этот месяц', 'Остальные платежи останутся на своих датах.'], ['all', 'Этот и все следующие', 'Дальше каждый месяц в это же число.']] }] : []), note('Причина, можно пусто')] });
     if (!v) return;
-    change((b) => moveDue(deal(b, id), k, v.date, v.note, now()));
-    toast('Срок перенесён');
+    const all = v.scope === 'all';
+    change((b) => (all ? moveDay : moveDue)(deal(b, id), k, v.date, v.note, now()));
+    toast(all ? `Теперь платит ${Number(v.date.slice(8))}-го числа` : 'Дата изменена');
+  },
+  // Принёс всё раньше срока (Т-123): дата ставит месяцы, месяцы ставят сумму, сумму можно поправить
+  async early({ id }) {
+    const s = read(), d = deal(s, id), who = s.sponsors.find((x) => x.id === d.sponsor), day = today(), first = earlyMonths(d, day), least = earlyMonths(d, d.date);
+    const live = (v, name) => {
+      const set = {};
+      if (name === 'date' && isDate(v.date) && v.date >= d.date) v.months = set.months = String(earlyMonths(d, v.date));
+      const o = offer(d, Number(v.months));
+      if (name === 'date' || name === 'months') v.sum = set.sum = o.sum;
+      const r = result(d, Number.isSafeInteger(v.sum) ? v.sum : 0);
+      return { set, html: `${o.over ? `<p class="say">Клиент уже внёс на ${rub(o.over)} больше, чем выходит за ${term(Number(v.months))}. Доплачивать нечего.</p>` : ''}<dl class="facts">${money('По договору осталось', r.left)}${money('Скидка', r.off)}${money('Прибыль', r.income, r.income < 0 ? 'bad' : '')}${who.id === ME ? '' : line(`Из неё спонсору, ${who.share}%`, rub(Math.max(0, Math.floor((r.income * who.share) / 100))))}</dl>` };
+    };
+    const v = await ask({ title: 'Закрыть досрочно', text: 'Наценку считаем за столько месяцев, сколько прошло, но не меньше чем за 3. На остальное скидка.', ok: 'Закрыть рассрочку', check: (x) => earlyErrors(d, x, today()), live,
+      fields: [{ id: 'date', label: 'Когда принёс', type: 'date', value: day }, { id: 'months', label: 'Считаем за', type: 'select', value: String(first), options: Array.from({ length: d.months - least + 1 }, (_, i) => [String(least + i), term(least + i)]) },
+        { id: 'sum', label: 'Сколько доплатил, ₽', type: 'money', value: offer(d, first).sum }, note()] });
+    if (!v) return;
+    change((b) => closeEarly(deal(b, id), { ...v, months: Number(v.months) }, newId(), now()));
+    ding(); toast('Рассрочка закрыта досрочно');
+  },
+  async reopen({ id }) {
+    const e = deal(read(), id).early, sum = deal(read(), id).pays.find((p) => p.id === e.pay)?.sum;
+    const v = await ask({ title: 'Отменить досрочное закрытие?', text: `${sum ? `Платёж ${rub(sum)} удалится. ` : ''}Условия станут прежними: всего ${rub(e.was)}.`, ok: 'Отменить закрытие', no: 'Оставить', danger: true, fields: [note('Причина, можно пусто')] });
+    if (!v) return;
+    change((b) => reopen(deal(b, id), v.note, now()));
+    toast('Закрытие отменено');
   },
   async drop({ id }) {
     const d = deal(read(), id);

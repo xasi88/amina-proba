@@ -1,8 +1,8 @@
 // Страница спонсора (s/): только смотреть. Данные лежат в ссылке, на день отправки. Экран: screens/guest.js.
-import { fundFrom, unpack } from './links.js?v=7cc8405d';
-import { applyTheme } from './prefs.js?v=7cc8405d';
-import { guestScreen } from './screens/guest.js?v=7cc8405d';
-import { empty } from './screens/ui.js?v=7cc8405d';
+import { fundFrom, unpack } from './links.js?v=5f8c2e4b';
+import { applyTheme } from './prefs.js?v=5f8c2e4b';
+import { guestScreen } from './screens/guest.js?v=5f8c2e4b';
+import { empty } from './screens/ui.js?v=5f8c2e4b';
 
 const x = fundFrom(await unpack(location.hash));
 addEventListener('hashchange', () => location.reload());

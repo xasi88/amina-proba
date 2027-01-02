@@ -1,9 +1,9 @@
 // Поля с ползунками: цена, срок, взнос. Одни и те же в калькуляторе (app.js) и на странице клиента (client.js).
-import { CONFIG } from './config.js?v=7cc8405d';
-import { calculate, downOf, leastDown } from './calc.js?v=7cc8405d';
-import { monthsWord, parse, rub, term } from './text.js?v=7cc8405d';
-import { drags } from './drag.js?v=7cc8405d';
-import { grouped, pretty } from './screens/ui.js?v=7cc8405d';
+import { CONFIG } from './config.js?v=5f8c2e4b';
+import { calculate, downOf, leastDown } from './calc.js?v=5f8c2e4b';
+import { monthsWord, parse, rub, term } from './text.js?v=5f8c2e4b';
+import { drags } from './drag.js?v=5f8c2e4b';
+import { grouped, pretty } from './screens/ui.js?v=5f8c2e4b';
 
 const $ = (s) => document.querySelector(s);
 // Ползунок: удобные границы для пальца. Точную цифру, и больше границы тоже, пишут в поле.

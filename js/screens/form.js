@@ -1,11 +1,11 @@
 // Новая рассрочка и правка: данные клиента, товар, условия. Платёж считается сразу.
-import { percent, rateText, rub, term } from '../text.js?v=7cc8405d';
-import { CONFIG } from '../config.js?v=7cc8405d';
-import { errors, terms } from '../deals.js?v=7cc8405d';
-import { today } from '../dates.js?v=7cc8405d';
-import { DOC, ME } from '../base.js?v=7cc8405d';
-import { till } from '../books.js?v=7cc8405d';
-import { esc, grouped, head, pretty } from './ui.js?v=7cc8405d';
+import { percent, rateText, rub, term } from '../text.js?v=5f8c2e4b';
+import { CONFIG } from '../config.js?v=5f8c2e4b';
+import { errors, terms } from '../deals.js?v=5f8c2e4b';
+import { addMonths, isDate, today } from '../dates.js?v=5f8c2e4b';
+import { DOC, ME } from '../base.js?v=5f8c2e4b';
+import { till } from '../books.js?v=5f8c2e4b';
+import { esc, grouped, head, pretty } from './ui.js?v=5f8c2e4b';
 
 const FIELDS = [
   ['name', 'ФИО клиента', 'autocomplete="off" autocapitalize="words" maxlength="80"'],
@@ -13,6 +13,7 @@ const FIELDS = [
   ['goods', 'Товар', 'autocomplete="off" maxlength="120"'],
   ['date', 'Дата продажи', 'type="date" min="2000-01-01" max="2099-12-31"'],
 ];
+const FIRST = ['first', 'Число оплаты: первый платёж', 'type="date" min="2000-01-01" max="2099-12-31"'];
 const HELPER = [
   ['gname', 'ФИО поручителя', 'autocomplete="off" autocapitalize="words" maxlength="80"'],
   ['gphone', 'Телефон поручителя', 'type="tel" inputmode="tel" autocomplete="off" maxlength="24"'],
@@ -22,10 +23,15 @@ const TERMS = [['price', 'Стоимость товара, ₽', 16], ['down', '
 
 const RATE = ['rate', 'Наценка в месяц на остаток, %', `inputmode="decimal" autocomplete="off" maxlength="5" placeholder="${rateText(CONFIG.rate)}"`];
 
-export const blank = () => ({ name: '', phone: '', goods: '', date: today(), price: '', down: '', months: '', rate: rateText(CONFIG.rate), sponsor: ME, ...Object.fromEntries(DOC.map((k) => [k, ''])) });
-export const fromDeal = (d) => Object.fromEntries(Object.keys(blank()).map((k) => [k, String((DOC.includes(k) ? d.doc?.[k] : k === 'rate' && d.rate !== undefined ? rateText(d.rate) : d[k]) ?? '')]));
+export const blank = () => ({ name: '', phone: '', goods: '', date: today(), first: '', price: '', down: '', months: '', rate: rateText(CONFIG.rate), sponsor: ME, ...Object.fromEntries(DOC.map((k) => [k, ''])) });
+export const fromDeal = (d) => Object.fromEntries(Object.keys(blank()).filter((k) => k !== 'first').map((k) => [k, String((DOC.includes(k) ? d.doc?.[k] : k === 'rate' && d.rate !== undefined ? rateText(d.rate) : d[k]) ?? '')]));
 
 const field = (f, id, label, attrs) => `<div class="put" data-put="${id}"><label for="f-${id}">${label}</label><input id="f-${id}" name="${id}" ${attrs} value="${esc(f[id])}" aria-describedby="e-${id}"><p class="why" id="e-${id}" role="alert" hidden></p></div>`;
+
+// Число оплаты (Т-122). Сам не поставил: через месяц после продажи
+const auto = (f) => (isDate(f.date) ? addMonths(f.date, 1) : ''), firstOf = (f) => f.first || auto(f);
+const firstHint = (f) => (isDate(firstOf(f)) ? `Дальше каждый месяц ${Number(firstOf(f).slice(8))}-го числа` : '');
+const firstField = (f) => `${field({ first: firstOf(f) }, ...FIRST)}<p class="hint" id="f-day">${firstHint(f)}</p>`;
 
 export function price(f, old) {
   const t = terms(f, old);
@@ -53,7 +59,7 @@ const chooser = (s, f, old) => `<div class="put" data-put="sponsor"><label for="
 export function formScreen(s, f, old = null) {
   return `${head(old ? 'Изменить рассрочку' : 'Новая рассрочка', old ? `#/r/${old.id}` : '#/')}
     <form id="form" class="two" novalidate><div>
-      <h2>Клиент и товар</h2>${FIELDS.map((x) => field(f, ...x)).join('')}${chooser(s, f, old)}
+      <h2>Клиент и товар</h2>${FIELDS.map((x) => field(f, ...x)).join('')}${old ? '' : firstField(f)}${chooser(s, f, old)}
       <h2>Поручитель, если есть</h2>${HELPER.map((x) => field(f, ...x)).join('')}
       <details class="more"${PAPERS.some(([k]) => f[k]) ? ' open' : ''}><summary>Паспорт и адрес для договора</summary>${PAPERS.map((x) => field(f, ...x)).join('')}</details>
     </div><div>
@@ -71,6 +77,11 @@ export function typed(s, f, input, old) {
   f[input.name] = sum ? input.value.replace(/\s/g, '') : input.value;
   if (cond) { document.querySelector('#f-tag').innerHTML = price(f, old); document.querySelector('#f-share').textContent = share(f, old); }
   if (cond || input.name === 'sponsor') document.querySelector('#f-free').textContent = enough(s, f, old);
+  if (!old && ['date', 'first'].includes(input.name)) {
+    if (f.first === auto(f)) f.first = '';
+    if (input.name === 'date' && !f.first) document.querySelector('#f-first').value = auto(f);
+    document.querySelector('#f-day').textContent = firstHint(f); why('first', '');
+  }
   why(input.name, '');
 }
 function why(id, text) {
@@ -81,7 +92,7 @@ function why(id, text) {
 }
 // Показать все ошибки, встать на первую. true: можно сохранять
 export function check(f, old) {
-  const e = errors(f, old), ids = [...FIELDS, ...HELPER, ...TERMS, RATE].map(([id]) => id);
+  const e = errors(f, old), ids = [...FIELDS, ...(old ? [] : [FIRST]), ...HELPER, ...TERMS, RATE].map(([id]) => id);
   for (const id of ids) why(id, e[id] || '');
   const first = ids.find((id) => e[id]);
   if (first) document.querySelector(`#f-${first}`).focus();

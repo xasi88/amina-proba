@@ -1,5 +1,5 @@
 // Числа, слова и готовые тексты.
-import { CONFIG } from './config.js?v=7cc8405d';
+import { CONFIG } from './config.js?v=5f8c2e4b';
 
 const NB = '\u00a0';
 export const num = (x) => {

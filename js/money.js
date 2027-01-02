@@ -1,8 +1,8 @@
 // Касса, спонсоры, итоги. Без экрана, проверяют тесты. Деньги: целые рубли.
-import { addMonths } from './dates.js?v=7cc8405d';
-import { ME } from './base.js?v=7cc8405d';
-import { status } from './pays.js?v=7cc8405d';
-import { monthName } from './screens/ui.js?v=7cc8405d';
+import { addMonths } from './dates.js?v=5f8c2e4b';
+import { ME } from './base.js?v=5f8c2e4b';
+import { status } from './pays.js?v=5f8c2e4b';
+import { monthName } from './screens/ui.js?v=5f8c2e4b';
 
 export const KINDS = {
   invest: { sign: 1, name: 'Вложил' },
@@ -32,6 +32,7 @@ export const balance = (s) => sum(flow(s), (r) => r.sum);
 export const income = (d) => d.total - d.price;
 export const cameIncome = (d, got, way) => (way === 'first' ? Math.max(0, got - d.price) : Math.floor((income(d) * got) / d.total));
 
+// turn: его деньги в обороте, клиенты их ещё не вернули. expect: прибыль, которую он с них ещё получит (Т-121).
 // Карточка спонсора. earned его доход с пришедших денег, due ещё не выплачено, free свободные деньги.
 export function sponsor(s, id, day) {
   const who = s.sponsors.find((x) => x.id === id);
@@ -44,11 +45,12 @@ export function sponsor(s, id, day) {
   const part = (x) => Math.floor((x * who.share) / 100);
   const earned = part(came), cost = sum(deals, (x) => x.d.price), got = sum(deals, (x) => x.s.got);
   // Моя доля с чужих денег лежит на карточке «Мои деньги»
-  const others = id === ME ? sum(s.sponsors.filter((x) => x.id !== ME), (x) => sponsor(s, x.id, day).mine) : 0;
+  const rest = id === ME ? s.sponsors.filter((x) => x.id !== ME).map((x) => sponsor(s, x.id, day)) : [], others = sum(rest, (x) => x.mine), expect = part(all) - earned;
   return {
     who, deals, invested, back, paid, taken, cost, got, earned, others,
     mine: came - earned, plan: part(all), work: invested - back, due: Math.max(0, earned + others - paid),
     left: sum(deals, (x) => x.s.left), late: sum(deals, (x) => x.s.lateSum),
+    turn: cost - got + came, expect, expectMine: all - came - expect, expectOthers: sum(rest, (x) => x.expectMine),
     capital: got - came, ahead: Math.max(0, paid - earned - others), open: deals.filter((x) => x.s.kind !== 'done').length,
     free: invested - back - paid - cost + got - (came - earned) + others - moved('out'),
     end: who.start ? addMonths(who.start, 12) : '',

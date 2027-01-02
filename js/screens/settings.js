@@ -1,8 +1,8 @@
 // Настройки и «Что нового».
-import { prefs } from '../prefs.js?v=7cc8405d';
-import { VERSIONS } from '../version.js?v=7cc8405d';
-import { hasPrimer } from '../primer.js?v=7cc8405d';
-import { day, esc, head, next } from './ui.js?v=7cc8405d';
+import { prefs } from '../prefs.js?v=5f8c2e4b';
+import { VERSIONS } from '../version.js?v=5f8c2e4b';
+import { hasPrimer } from '../primer.js?v=5f8c2e4b';
+import { day, esc, head, next } from './ui.js?v=5f8c2e4b';
 
 const THEMES = [['', 'Как в системе'], ['light', 'Светлая'], ['dark', 'Тёмная']];
 const act = (id, name, text) => `<li><button type="button" data-do="${id}"><span>${name}<em>${text}</em></span>${next}</button></li>`;

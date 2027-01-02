@@ -28,8 +28,9 @@ a.total { display: block; color: var(--on-deep); text-decoration: none; }
 .tag.late { background: var(--bad); color: var(--on-bad); }
 .tag.done { background: var(--ok); color: var(--on-ok); }
 .graph .late i, .graph .late em, .graph .late b { color: var(--bad); }
-.graph .late em, .graph .paid em { font-weight: 600; }
-.graph .paid i, .graph .paid em { color: var(--ok); }
+.graph .late em, .graph .paid em, .graph .end em { font-weight: 600; }
+.graph .paid i, .graph .paid em, .graph .end i, .graph .end em { color: var(--ok); }
+.graph .off b { color: var(--text-2); }
 .graph .next, .graph .part { box-shadow: inset 0 0 0 2px var(--tag); border-radius: var(--r); }
 .graph .in { color: var(--ok); }
 .log .said { color: var(--text-2); }
@@ -54,6 +55,15 @@ a.total { display: block; color: var(--on-deep); text-decoration: none; }
 .nums i, .nums b { display: block; font-style: normal; }
 .nums i { font-size: var(--f-s); color: var(--text-2); }
 .nums b { font: 600 var(--f-l)/1.2 var(--num-font); white-space: nowrap; }
+
+/* Ожидаемая прибыль и деньги в обороте (Т-121) */
+.hope { margin-top: 12px; padding: 16px; background: var(--panel); border-radius: var(--r); }
+.hope .big { color: var(--ok); font: 700 var(--f-big)/1.15 var(--num-font); white-space: nowrap; }
+.hope dl div { display: flex; align-items: baseline; gap: 8px; margin: 4px 0 8px; }
+.hope p, .hope dt { color: var(--text-2); }
+.hope dd { font: 600 var(--f-l)/1.3 var(--num-font); }
+#ask-live .facts { margin: 0 0 14px; background: var(--soft); }
+#f-day { margin: -8px 0 14px; }
 
 /* Деньги по месяцам */
 .bars { list-style: none; margin: 0; padding: 8px 16px; background: var(--panel); border-radius: var(--r); }

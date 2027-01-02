@@ -1,10 +1,10 @@
 // Экран спонсора: сколько заработал, где его деньги, рассрочки, все движения. Кнопок для изменений нет.
 // Числа считают те же функции, что и карточку спонсора в приложении. Имён клиентов в данных нет: вместо них товар.
-import { rub, term } from '../text.js?v=7cc8405d';
-import { ahead, flow, income, sponsor } from '../money.js?v=7cc8405d';
-import { monthRows, till } from '../books.js?v=7cc8405d';
-import { WORD } from './deal.js?v=7cc8405d';
-import { WAYS, day, days, empty, esc, head, line, money, monthName, months, progress, short, signed } from './ui.js?v=7cc8405d';
+import { rub, term } from '../text.js?v=5f8c2e4b';
+import { ahead, flow, income, sponsor } from '../money.js?v=5f8c2e4b';
+import { monthRows, till } from '../books.js?v=5f8c2e4b';
+import { WORD, due } from './deal.js?v=5f8c2e4b';
+import { WAYS, day, days, empty, esc, head, line, money, monthName, months, progress, short, signed, working } from './ui.js?v=5f8c2e4b';
 
 const open = (cls, top, body) => `<li><details><summary class="${cls}">${top}</summary><div class="body">${body}</div></details></li>`;
 
@@ -16,14 +16,14 @@ function both(t) {
   return bars('Пришло', plus, 'plus') + bars('Ушло', minus, '');
 }
 
-function deal({ d, s }) {
-  const o = s.open, say = s.kind === 'done' ? 'Выплачено всё' : s.kind === 'late' ? `Просрочка ${days(s.lateDays)}, ждём ${rub(s.lateSum)}` : `Ждём ${rub(o.left)}, ${short(o.due)}`;
+function deal({ d, s }, share) {
+  const o = s.open, say = d.early ? `Закрыл досрочно, ${short(d.early.date)}` : s.kind === 'done' ? 'Выплачено всё' : s.kind === 'late' ? `Просрочка ${days(s.lateDays)}, ждём ${rub(s.lateSum)}` : `Ждём ${rub(o.left)}, ${short(o.due)}`;
   const mark = s.kind === 'done' ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3"/></svg>' : `<b>${Number(o.due.slice(8))}</b><i>число</i>`;
   return open(`deal ${s.kind}`, `<span class="when">${mark}</span><span class="who"><b>${esc(d.goods)}</b><i>${day(d.date)}</i></span>
     <span class="pay"><b>${rub(s.kind === 'done' ? d.total : s.left)}</b><i>${s.kind === 'done' ? 'всего' : 'осталось'}</i></span><span class="next">${say}</span>`,
   `${progress(s.got, d.total, `Заплачено ${rub(s.got)} из ${rub(d.total)}`)}
-    <dl class="facts">${money('Закупили за', d.price)}${money('Продали за', d.total)}${money('Доход, когда заплатят всё', income(d))}${money('Первый взнос', d.down)}${line('Платёж', `${rub(d.payment)}, ${term(d.months)}`)}</dl>
-    <ol class="graph">${s.rows.map((r) => `<li><div class="${r.state}"><i>${r.n}</i><span>${day(r.due)}<em>${r.state === 'part' ? `Заплатил ${rub(r.paid)}` : r.state === 'short' ? 'Заплатил не всё' : WORD[r.state]}</em></span><b>${rub(r.left || r.paid)}</b></div></li>`).join('')}</ol>`);
+    <dl class="facts">${money('Закупили за', d.price)}${money('Продали за', d.total)}${d.early ? money('Скидка за досрочную оплату', d.early.was - d.total) : ''}${money(s.kind === 'done' ? 'Доход' : 'Доход, когда заплатят всё', income(d))}${line(`Из него вам, ${share}%`, rub(Math.floor((income(d) * share) / 100)))}${money('Первый взнос', d.down)}${line('Платёж', `${rub(d.payment)}, ${term(d.months)}`)}</dl>
+    <ol class="graph">${s.rows.map((r) => `<li><div class="${r.state}"><i>${r.n}</i><span>${day(r.due)}<em>${r.state === 'part' ? `Заплатил ${rub(r.paid)}` : r.state === 'short' ? 'Заплатил не всё' : WORD[r.state]}</em></span><b>${due(r)}</b></div></li>`).join('')}</ol>`);
 }
 
 function month(r, goods) {
@@ -50,6 +50,7 @@ export function guestScreen(g) {
       <section class="total"><p>Осталось выплатить вам</p><div class="big">${rub(x.due)}</div>
         <dl>${line('Вы заработали', rub(x.earned))}${line('Уже выплатили', rub(x.paid))}${x.ahead ? line('Выплатили вперёд', rub(x.ahead)) : ''}</dl>
         ${x.plan ? progress(x.earned, x.plan, `Заработаете, когда все заплатят: ${rub(x.plan)}`) : ''}</section>
+      ${working(x.turn, x.expect, 'Ваших денег в обороте', 'Деньги в товарах, за которые клиенты ещё платят. Прибыль придёт вместе с платежами.')}
       <h2>Ваши деньги в кассе</h2>
       <dl class="facts">${money('Сейчас', t.cash, t.cash < 0 ? 'bad' : '')}${t.his || t.mine ? money('Останется, когда оба заберут доход', t.rest, t.rest < 0 ? 'bad' : '') : ''}</dl>
       ${t.cash < 0 ? '<p class="say">Закупили больше, чем было ваших денег. Недостающее взято из общей кассы.</p>' : ''}
@@ -60,7 +61,7 @@ export function guestScreen(g) {
       <p class="say">Когда идёт доход: ${WAYS[x.who.way || 'part'].toLowerCase()}.</p>
     </div><div>
       <h2>Рассрочки${x.deals.length ? `: ${x.deals.length}, закрыто ${x.deals.length - x.open}` : ''}</h2>
-      ${x.deals.length ? `<dl class="facts">${money('Клиенты ещё должны', x.left)}${x.late ? money('Из них просрочено', x.late, 'bad') : ''}</dl><p class="sub tip">Нажмите на товар: откроется график платежей.</p><ul class="deals one">${deals.map(deal).join('')}</ul>
+      ${x.deals.length ? `<dl class="facts">${money('Клиенты ещё должны', x.left)}${x.late ? money('Из них просрочено', x.late, 'bad') : ''}</dl><p class="sub tip">Нажмите на товар: откроется график платежей.</p><ul class="deals one">${deals.map((y) => deal(y, x.who.share)).join('')}</ul>
       ${x.left ? `<h2>Ждём по месяцам</h2>${months(ahead(x.deals.map((y) => y.d), g.day), x.late)}` : ''}` : '<p>На ваши деньги пока ничего не купили.</p>'}
       ${moves.length ? `<h2>Все движения денег</h2><ul class="graph">${moves.slice(0, 15).map(move).join('')}</ul>${more(moves.slice(15).map(move), `Раньше, ещё ${moves.length - 15}`)}` : empty('Движений пока нет', 'Здесь появятся вложения, закупки и оплаты.')}
     </div></div>`;

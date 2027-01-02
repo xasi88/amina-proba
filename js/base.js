@@ -1,5 +1,5 @@
 // Память устройства: рассрочки, спонсоры, движения денег. При переходе на общую базу менять только этот файл.
-import { isDate } from './dates.js?v=7cc8405d';
+import { isDate } from './dates.js?v=5f8c2e4b';
 
 // Хранилище общее у живого сайта и пробы (один адрес github.io), поэтому у пробы ключи свои
 const TAIL = globalThis.location?.pathname.startsWith('/amina-proba/') ? '-proba' : '';
@@ -20,8 +20,11 @@ const goodLog = (x) => typeof x.at === 'string' && isDate(x.at.slice(0, 10)) && 
   && (x.note === undefined || typeof x.note === 'string');
 export const DOC = ['pass', 'addr', 'gname', 'gphone', 'gpass', 'gaddr']; // для договора: паспорт и адрес клиента, поручитель
 export const SELLER = ['name', 'phone', 'city', 'pass']; // shop (название магазина) с 0.9.0, в старых записях его нет
+// Закрыли досрочно (с 0.21.0): was прежний итог, pay платёж, которым закрыли. Всё уплачено, дешевле товара не бывает
+const goodEarly = (d) => { const e = d.early; return e && typeof e === 'object' && isDate(e.date) && num(e.months) && e.months > 0 && e.months <= d.months && e.was === d.down + d.payment * d.months && d.total <= e.was && d.total >= d.price
+  && (e.pay === '' || d.pays.some((p) => p.id === e.pay)) && d.total === d.down + d.pays.reduce((a, p) => a + p.sum, 0); };
 const goodDeal = (d) => ID.test(d.id) && text(d, ['name', 'phone', 'goods', 'made', 'sponsor']) && (d.doc === undefined || (d.doc && text(d.doc, DOC))) && isDate(d.date) && sizes(d) && d.months > 0 && d.months <= 60
-  && d.total === d.down + d.payment * d.months && d.total > 0 && all(d.pays, goodPay) && Array.isArray(d.log) && d.log.every((x) => x && goodLog(x))
+  && d.total > 0 && all(d.pays, goodPay) && (d.early === undefined ? d.total === d.down + d.payment * d.months : goodEarly(d)) && Array.isArray(d.log) && d.log.every((x) => x && goodLog(x))
   && d.dues && typeof d.dues === 'object' && Object.entries(d.dues).every(([n, x]) => n >= 1 && n <= d.months && isDate(x));
 const goodSponsor = (s) => ID.test(s.id) && text(s, ['name', 'phone', 'start']) && num(s.share) && s.share <= 100 && (s.id === ME || isDate(s.start)) && [undefined, 'part', 'first'].includes(s.way); // way с 0.12.0: когда приходит доход
 const goodMove = (m) => ID.test(m.id) && ['invest', 'payout', 'back', 'take', 'out'].includes(m.kind) && num(m.sum) && m.sum > 0 && isDate(m.date) && text(m, ['note', 'sponsor']) && (m.month === undefined || /^20\d\d-(0[1-9]|1[0-2])$/.test(m.month)); // month с 0.12.0: за какой месяц выплата

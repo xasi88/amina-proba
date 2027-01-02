@@ -1,12 +1,12 @@
 // Ссылки для чужих людей (Т-117, Т-118). Сервера нет: всё, что видит человек, лежит в самой ссылке после «#».
 // Эта часть адреса на сервер не уходит. Проверяют тесты tests/ssylki.
 // Первое число в данных: номер вида записи. Старые ссылки уже у людей: прежний вид читать всегда, для нового брать новый номер.
-import { CONFIG } from './config.js?v=7cc8405d';
-import { leastDown } from './calc.js?v=7cc8405d';
-import { addDays, daysBetween, isDate } from './dates.js?v=7cc8405d';
-import { ME, empty, good } from './base.js?v=7cc8405d';
-import { tel } from './deals.js?v=7cc8405d';
-import { till } from './books.js?v=7cc8405d';
+import { CONFIG } from './config.js?v=5f8c2e4b';
+import { leastDown } from './calc.js?v=5f8c2e4b';
+import { addDays, daysBetween, isDate } from './dates.js?v=5f8c2e4b';
+import { ME, empty, good } from './base.js?v=5f8c2e4b';
+import { tel } from './deals.js?v=5f8c2e4b';
+import { till } from './books.js?v=5f8c2e4b';
 
 const LONG = 40; // знаков в имени и названии магазина
 const through = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
@@ -55,17 +55,20 @@ function takes(s, id, day) {
 }
 export function fundData(s, id, day) {
   const who = s.sponsors.find((x) => x.id === id);
-  const deals = s.deals.filter((d) => d.sponsor === id).map((d) => [d.goods, d.date, d.price, d.down, d.months, d.payment, d.pays.map((p) => [daysBetween(d.date, p.date), p.sum]), d.dues]);
+  const deals = s.deals.filter((d) => d.sponsor === id).map((d) => [d.goods, d.date, d.price, d.down, d.months, d.payment, d.pays.map((p) => [daysBetween(d.date, p.date), p.sum]), d.dues,
+    ...(d.early ? [[daysBetween(d.date, d.early.date), d.early.months, d.total, d.pays.findIndex((p) => p.id === d.early.pay)]] : [])]);
   const moves = s.moves.filter((m) => m.sponsor === id && m.kind !== 'take').map((m) => [m.kind, m.date, m.sum, ...(m.month ? [m.month] : [])]);
-  return [1, day, who.name, (s.seller?.shop || '').slice(0, LONG), who.share, who.start, who.way || '', deals, moves, takes(s, id, day)];
+  return [2, day, who.name, (s.seller?.shop || '').slice(0, LONG), who.share, who.start, who.way || '', deals, moves, takes(s, id, day)];
 }
+// Вид 2 (0.21.0): у рассрочки, закрытой досрочно, в конце [день, месяцев, итог, номер платежа]. Вид 1 читаем как раньше.
 // Обратно в записи: страница считает их теми же функциями, что и приложение. Что-то не так: null
 export function fundFrom(a) {
   try {
     const [v, day, name, shop, share, start, way, deals, moves, mine] = a, id = 'fund', s = empty();
-    if (v !== 1 || !isDate(day) || typeof shop !== 'string') return null;
+    if (![1, 2].includes(v) || !isDate(day) || typeof shop !== 'string') return null;
     s.sponsors.push({ id, name, phone: '', share, start, ...(way ? { way } : {}) });
-    s.deals = deals.map(([goods, date, price, down, months, payment, pays, dues], i) => ({ id: `d${i}`, made: '', name: '', phone: '', goods, date, price, down, months, payment, total: down + payment * months, sponsor: id, dues, log: [], pays: pays.map(([n, sum], k) => ({ id: `p${i}-${k}`, sum, date: addDays(date, n), note: '' })) }));
+    s.deals = deals.map(([goods, date, price, down, months, payment, pays, dues, shut], i) => ({ id: `d${i}`, made: '', name: '', phone: '', goods, date, price, down, months, payment, total: shut ? shut[2] : down + payment * months, sponsor: id, dues, log: [],
+      ...(shut && { early: { date: addDays(date, shut[0]), months: shut[1], was: down + payment * months, pay: shut[3] < 0 ? '' : `p${i}-${shut[3]}` } }), pays: pays.map(([n, sum], k) => ({ id: `p${i}-${k}`, sum, date: addDays(date, n), note: '' })) }));
     s.moves = [...moves.map(([kind, date, sum, month]) => ({ kind, date, sum, ...(month ? { month } : {}) })), ...mine.map(([date, sum]) => ({ kind: 'take', date, sum }))].map((m, i) => ({ id: `m${i}`, sponsor: id, note: '', ...m }));
     return good(s) ? { s, id, day, shop } : null;
   } catch { return null; }

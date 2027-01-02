@@ -62,6 +62,8 @@
 .tag.flat p { font-size: var(--f-m); }
 .tag.flat .sum, .tag.flat .stop { font-size: var(--f-l); }
 .tag.flat p { overflow-wrap: anywhere; }
+.tag .date { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; margin-top: 8px; padding: 8px 12px; border: 2px solid currentColor; border-radius: var(--r); background: none; color: inherit; font-size: var(--f-m); text-align: left; cursor: pointer; }
+.tag .date svg { flex: none; width: 24px; height: 24px; }
 .facts, .graph, .log { background: var(--panel); border-radius: var(--r); }
 .facts { margin-top: 12px; }
 .facts div, .graph li > * { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 8px 16px; }

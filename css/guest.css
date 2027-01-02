@@ -48,3 +48,5 @@
 .body .facts, .body .graph { background: var(--soft); }
 .body .graph { margin-top: 12px; }
 #view .body .prog { margin-top: 4px; }
+/* Самый узкий телефон: дата и сумма больше миллиона в одной строке */
+@media (max-width: 359px) { .body { padding: 0 10px 12px; } .body .graph li > * { gap: 8px; padding: 8px 10px; } }

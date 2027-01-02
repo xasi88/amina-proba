@@ -1,15 +1,15 @@
 // Раздел «Спонсоры»: касса, карточки, движения денег.
-import { rub } from '../text.js?v=7cc8405d';
-import { ME } from '../base.js?v=7cc8405d';
-import { ahead, balance, flow, sponsor } from '../money.js?v=7cc8405d';
-import { books, myShare, till } from '../books.js?v=7cc8405d';
-import { monthList, statsLink } from './stats.js?v=7cc8405d';
-import { row } from './list.js?v=7cc8405d';
-import { WAYS, count, day, empty, esc, head, line, money, months, next, progress, signed } from './ui.js?v=7cc8405d';
+import { rub } from '../text.js?v=5f8c2e4b';
+import { ME } from '../base.js?v=5f8c2e4b';
+import { ahead, balance, flow, sponsor } from '../money.js?v=5f8c2e4b';
+import { books, myShare, till } from '../books.js?v=5f8c2e4b';
+import { monthList, statsLink } from './stats.js?v=5f8c2e4b';
+import { row } from './list.js?v=5f8c2e4b';
+import { WAYS, count, day, empty, esc, head, line, money, months, next, progress, signed, working } from './ui.js?v=5f8c2e4b';
 
 const card = (x, can, t) => `<li><a class="fund" href="#/s/${x.who.id}"><span class="top-l"><b>${esc(x.who.name)}</b>${next}</span>
     <span class="nums"><span><i>${t.cash < 0 ? 'Не хватает' : 'В кассе'}</i><b>${rub(Math.abs(t.cash))}</b></span><span><i>${x.who.id === ME ? 'Мой доход' : 'К выплате'}</i><b>${rub(x.who.id === ME ? x.earned + x.others : x.due)}</b></span></span>
-    <span class="sub">${count(x.deals.length)}, ждём ${rub(x.left)}${can ? `, моя доля ${rub(can)}` : ''}</span></a></li>`;
+    <span class="sub">${count(x.deals.length)}, ждём ${rub(x.left)}${can ? `, моя доля ${rub(can)}` : ''}${x.expect + x.expectOthers ? `<br>Ожидаемая прибыль ${rub(x.expect + x.expectOthers)}` : ''}</span></a></li>`;
 
 export function fundsScreen(s, today) {
   const b = books(s), cash = balance(s), list = s.sponsors.map((x) => sponsor(s, x.id, today));
@@ -39,6 +39,7 @@ export function fundScreen(s, id, today) {
   const act = (kind, text, cls = '') => `<button class="btn ${cls}" type="button" data-do="move" data-kind="${kind}" data-id="${id}">${text}</button>`;
   return `${head(esc(x.who.name), '#/sponsory')}<div class="two"><div>
       ${topCard(x, me)}
+      ${working(x.turn, x.expect + x.expectOthers, 'В обороте', `${me ? 'Мои' : 'Его'} деньги в товарах, за которые клиенты ещё платят. Прибыль придёт вместе с платежами.${x.expectOthers ? ` Из неё моя доля у спонсоров ${rub(x.expectOthers)}.` : ''}`)}
       ${x.end && x.end <= today ? `<div class="note"><p>Договор закончился ${day(x.end)}. Пора рассчитаться или продлить.</p></div>` : ''}
       ${act('payout', me ? 'Забрать доход' : 'Выплатить доход', x.due ? 'main wide' : 'wide')}
       ${me ? '' : act('take', `Забрать мою долю${can ? `: ${rub(can)}` : ''}`, 'wide')}
